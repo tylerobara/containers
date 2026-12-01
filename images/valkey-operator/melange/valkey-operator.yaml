@@ -11,7 +11,7 @@
 
 package:
   name: valkey-operator
-  version: 0.9.0
+  version: 0.10.0
   epoch: 101
   description: "Valkey Kubernetes operator built from upstream source"
   copyright:
@@ -21,7 +21,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball
-  sha256: 0d9bcf83ac3b2b73d59a4c68db822c77c2ae0af364d61415104110874e33936a
+  sha256: 559c117f7715b65143e7a52938abce67df71569b36fd8183d0db2deb11a851bf
 
 environment:
   contents:
