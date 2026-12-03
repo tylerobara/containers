@@ -46,8 +46,8 @@ environment:
       - ca-certificates-bundle
       - curl
       # go.mod wants go 1.26.3 (upstream builds with golang:1.26); the
-      # Wolfi go-1.26 toolchain satisfies the directive.
-      - go-1.26
+      # Wolfi go-1.27 toolchain satisfies the directive.
+      - go-1.27
 
 pipeline:
   - runs: |
@@ -65,7 +65,7 @@ pipeline:
       # vendor/ dir, so the vulnerable x/net pin goes through go.mod +
       # `go mod vendor` (go get alone would leave vendor/ stale).
       export CGO_ENABLED=0 GOTOOLCHAIN=local
-      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.26/bin"
+      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.27/bin"
       go get golang.org/x/net@v${{vars.xnet_version}}
       go mod vendor
       # Upstream's scripts/build invocation (per-arch stripped down to the
@@ -86,7 +86,7 @@ pipeline:
       echo "$out" | grep -q "unable to get client config"
       # grype reads Go deps from the embedded build info — assert the bumped
       # pin actually landed in the binary.
-      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.26/bin"
+      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.27/bin"
       go version -m "${{targets.destdir}}/usr/bin/local-path-provisioner" \
         | awk -F'\t' -v want="v${{vars.xnet_version}}" \
             '$3=="golang.org/x/net" && $4==want {found=1} END{exit !found}'
