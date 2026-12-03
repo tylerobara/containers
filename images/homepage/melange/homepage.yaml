@@ -20,7 +20,7 @@
 
 package:
   name: homepage
-  version: 2.8.0
+  version: 2.9.1
   epoch: 104
   description: "Homepage — a self-hosted application dashboard for your services wall"
   copyright:
@@ -30,7 +30,7 @@ package:
 
 vars:
   # SHA256 of https://github.com/gethomepage/homepage/archive/refs/tags/v<version>.tar.gz (bump with version)
-  sha256: 60df1f229ac236f0cbc572654f7f766ff55082c24a9a2f083dd850ef64a00ccb
+  sha256: 1eec5ec1dafed8a36a2300b816c2cde0c1e8da43616d712a1b91cd9aa867677a
 
 environment:
   contents:
