@@ -152,13 +152,24 @@ pipeline:
       mkdir -p "$APP/src/semantic-router/pkg" "$APP/src/vllm-sr" "$APP/dashboard"
       cp -a "$SR"/src/semantic-router/go.mod "$SR"/src/semantic-router/go.sum \
         "$APP"/src/semantic-router/
-      for p in catalog config configschema dsl fallback headers llmprotocol \
-               modelinventory observability startupstatus; do
+      # 0.5.0 runtime-stage set from dashboard/backend/Dockerfile (was 10
+      # pkgs in 0.4.0; upstream grew it to 34 including nested subtrees).
+      for p in admission apiregistry catalog clientauth config configschema \
+               consts dsl extension fallback headers inflight llmprotocol \
+               modelinventory modelservice observability openapischema presets \
+               principal routing spendbudget startupstatus systemone \
+               systemonecodec systemoneprotocol upstream websearch; do
         cp -a "$SR"/src/semantic-router/pkg/"$p" "$APP"/src/semantic-router/pkg/
       done
-      mkdir -p "$APP"/src/semantic-router/pkg/k8s "$APP"/src/semantic-router/pkg/routerreplay
+      mkdir -p "$APP"/src/semantic-router/pkg/k8s "$APP"/src/semantic-router/pkg/routerreplay \
+        "$APP"/src/semantic-router/pkg/modelruntime "$APP"/src/semantic-router/pkg/tokencount \
+        "$APP"/src/semantic-router/pkg/utils "$APP"/src/semantic-router/pkg/configsnapshot
       cp -a "$SR"/src/semantic-router/pkg/k8s/configwriter "$APP"/src/semantic-router/pkg/k8s/
       cp -a "$SR"/src/semantic-router/pkg/routerreplay/redaction "$APP"/src/semantic-router/pkg/routerreplay/
+      cp -a "$SR"/src/semantic-router/pkg/modelruntime/connector "$APP"/src/semantic-router/pkg/modelruntime/
+      cp -a "$SR"/src/semantic-router/pkg/tokencount/tokenizerspec "$APP"/src/semantic-router/pkg/tokencount/
+      cp -a "$SR"/src/semantic-router/pkg/utils/contentcoding "$APP"/src/semantic-router/pkg/utils/
+      cp -a "$SR"/src/semantic-router/pkg/configsnapshot/historylock "$APP"/src/semantic-router/pkg/configsnapshot/
       cp "$SR"/src/vllm-sr/pyproject.toml "$APP"/src/vllm-sr/
       cp -a "$SR"/dashboard/backend "$APP"/dashboard/backend
       cd "$APP"/dashboard/backend
