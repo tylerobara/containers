@@ -158,7 +158,7 @@ pipeline:
                consts dsl extension fallback headers inflight llmprotocol \
                modelinventory modelservice observability openapischema presets \
                principal routing spendbudget startupstatus systemone \
-               systemonecodec systemoneprotocol upstream websearch; do
+               systemonecodec systemoneprotocol trainingcontract upstream websearch; do
         cp -a "$SR"/src/semantic-router/pkg/"$p" "$APP"/src/semantic-router/pkg/
       done
       mkdir -p "$APP"/src/semantic-router/pkg/k8s "$APP"/src/semantic-router/pkg/routerreplay \
