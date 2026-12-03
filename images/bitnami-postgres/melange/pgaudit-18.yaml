@@ -7,10 +7,12 @@
 # SHARED_PRELOAD_LIBRARIES=pgaudit preloads cleanly. Version per the upstream
 # README compatibility table (1.7.X=PG15, 16.X=PG16, 17.X=PG17, 18.X=PG18).
 # Bump manually alongside the PGDG pins (bot only touches postgresql configs).
+# 18.1 note: Wolfi shipped pgaudit-18 18.1-r1 (Dec 2026); our 18.1-r100 must
+# stay version-equal-or-newer or the apko guard flips to the Wolfi package.
 
 package:
   name: pgaudit-18
-  version: 18.0
+  version: 18.1
   epoch: 100
   description: "pgaudit extension for PostgreSQL 18, bitnami /opt layout"
   copyright:
@@ -20,7 +22,7 @@ package:
 
 vars:
   # SHA256 of the GitHub source tarball
-  sha256: 988e8afeda320ebe0a3e632ef6b6bce5d3a08346c2e100a173a585c9521d1fa5
+  sha256: f585ef3c741d7bad322b69c9c917b9ed79c800f15460f585be4cc96ef3f8ce0f
 
 environment:
   contents:
