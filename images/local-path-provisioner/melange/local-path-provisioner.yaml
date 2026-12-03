@@ -18,7 +18,7 @@
 
 package:
   name: local-path-provisioner
-  version: 0.0.37
+  version: 0.0.38
   epoch: 100
   description: "Rancher local-path-provisioner built from upstream source"
   copyright:
@@ -28,7 +28,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball
-  sha256: 3602edf85bb1513d463073917adc930752177d034e1f944fb8f7610c779a34f6
+  sha256: e1bc375fd68e3072e89dc3cbaff03bcb3bfa2fd21345120b25f3f00c0e619f2c
   # Upstream 0.0.37 vendors vulnerable Go modules (grype Critical/High in
   # x/net <0.60.0); we raise the requirement and re-vendor before compiling.
   # go get only raises requirements (MVS never downgrades), so once upstream
@@ -46,8 +46,8 @@ environment:
       - ca-certificates-bundle
       - curl
       # go.mod wants go 1.26.3 (upstream builds with golang:1.26); the
-      # Wolfi go-1.26 toolchain satisfies the directive.
-      - go-1.26
+      # Wolfi go-1.27 toolchain satisfies the directive.
+      - go-1.27
 
 pipeline:
   - runs: |
@@ -65,7 +65,7 @@ pipeline:
       # vendor/ dir, so the vulnerable x/net pin goes through go.mod +
       # `go mod vendor` (go get alone would leave vendor/ stale).
       export CGO_ENABLED=0 GOTOOLCHAIN=local
-      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.26/bin"
+      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.27/bin"
       go get golang.org/x/net@v${{vars.xnet_version}}
       go mod vendor
       # Upstream's scripts/build invocation (per-arch stripped down to the
@@ -86,7 +86,7 @@ pipeline:
       echo "$out" | grep -q "unable to get client config"
       # grype reads Go deps from the embedded build info — assert the bumped
       # pin actually landed in the binary.
-      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.26/bin"
+      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.27/bin"
       go version -m "${{targets.destdir}}/usr/bin/local-path-provisioner" \
         | awk -F'\t' -v want="v${{vars.xnet_version}}" \
             '$3=="golang.org/x/net" && $4==want {found=1} END{exit !found}'
