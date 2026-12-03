@@ -3,8 +3,9 @@
 # four build stages from the release tarball, no Dockerfile:
 #   1. GOOS=js GOARCH=wasm compile of dashboard/wasm/main_wasm.go (the DSL
 #      signal compiler the frontend runs) + wasm_exec.js from GOROOT;
-#   2. Vite frontend (npm ci + npm run build) and the wizmap Svelte app,
-#      embedded at frontend/embedded/wizmap like upstream;
+#   2. Vite frontend (npm ci + npm run build); 0.5.0 dropped the bundled
+#      wizmap Svelte app (third-party UIs are proxied by the backend now),
+#      along with openclaw-skills.json and dashboard/backend/skillpacks;
 #   3. CGO Go backend (mattn/go-sqlite3 pins CGO on) built over the upstream
 #      package whitelist — the exact src/semantic-router pkg set the
 #      Dockerfile copies, which is what keeps the Rust/onnx bindings out of
@@ -24,7 +25,7 @@
 
 package:
   name: vllm-sr-dashboard
-  version: 0.4.0
+  version: 0.5.0
   epoch: 101
   description: "vLLM Semantic Router dashboard built from upstream source"
   copyright:
@@ -37,7 +38,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball
-  sha256: 5bb9e22e9377c5e68ff209187e710effbf529dc9a9d6bc1efaa278c0a00737df
+  sha256: 8f980fe8ab09be8e3d6019b02ac5ed324487dcc3a95fbcf069f33ab9d4113b37
 
 environment:
   contents:
@@ -121,7 +122,7 @@ pipeline:
             "$SR"/dashboard/frontend/src \
             "$SR"/dashboard/frontend/public \
             "$WS"/dashboard/frontend/
-      cp "$SR"/src/semantic-router/pkg/configschema/router-config-v0.3.schema.json \
+      cp "$SR"/src/semantic-router/pkg/configschema/router-config-v0.5.schema.json \
         "$WS"/src/semantic-router/pkg/configschema/
       cp "$SR"/website/static/model-catalog/catalog.json \
         "$WS"/website/static/model-catalog/
@@ -139,14 +140,6 @@ pipeline:
       npm run build
       [ -s dist/index.html ] || { echo "frontend build produced no index.html"; exit 1; }
 
-  - working-directory: /home/build/semantic-router-${{package.version}}/dashboard/wizmap
-    runs: |
-      # Stage 2b: the wizmap Svelte app, embedded under the frontend.
-      # Same lockfile mirror rewrite as the frontend stage.
-      sed -i 's#https://registry\.npmmirror\.com#https://registry.npmjs.org#g' package-lock.json
-      npm ci --include=dev
-      npm run build -- --outDir /home/build/wizmap-dist
-
   - working-directory: /home/build/semantic-router-${{package.version}}
     runs: |
       # Stage 3: the Go backend. CGO is mandatory (mattn/go-sqlite3). Built
@@ -159,13 +152,24 @@ pipeline:
       mkdir -p "$APP/src/semantic-router/pkg" "$APP/src/vllm-sr" "$APP/dashboard"
       cp -a "$SR"/src/semantic-router/go.mod "$SR"/src/semantic-router/go.sum \
         "$APP"/src/semantic-router/
-      for p in catalog config configschema dsl fallback headers llmprotocol \
-               modelinventory observability startupstatus; do
+      # 0.5.0 runtime-stage set from dashboard/backend/Dockerfile (was 10
+      # pkgs in 0.4.0; upstream grew it to 34 including nested subtrees).
+      for p in admission apiregistry catalog clientauth config configschema \
+               consts dsl extension fallback headers inflight llmprotocol \
+               modelinventory modelservice observability openapischema presets \
+               principal routing spendbudget startupstatus systemone \
+               systemonecodec systemoneprotocol trainingcontract upstream websearch; do
         cp -a "$SR"/src/semantic-router/pkg/"$p" "$APP"/src/semantic-router/pkg/
       done
-      mkdir -p "$APP"/src/semantic-router/pkg/k8s "$APP"/src/semantic-router/pkg/routerreplay
+      mkdir -p "$APP"/src/semantic-router/pkg/k8s "$APP"/src/semantic-router/pkg/routerreplay \
+        "$APP"/src/semantic-router/pkg/modelruntime "$APP"/src/semantic-router/pkg/tokencount \
+        "$APP"/src/semantic-router/pkg/utils "$APP"/src/semantic-router/pkg/configsnapshot
       cp -a "$SR"/src/semantic-router/pkg/k8s/configwriter "$APP"/src/semantic-router/pkg/k8s/
       cp -a "$SR"/src/semantic-router/pkg/routerreplay/redaction "$APP"/src/semantic-router/pkg/routerreplay/
+      cp -a "$SR"/src/semantic-router/pkg/modelruntime/connector "$APP"/src/semantic-router/pkg/modelruntime/
+      cp -a "$SR"/src/semantic-router/pkg/tokencount/tokenizerspec "$APP"/src/semantic-router/pkg/tokencount/
+      cp -a "$SR"/src/semantic-router/pkg/utils/contentcoding "$APP"/src/semantic-router/pkg/utils/
+      cp -a "$SR"/src/semantic-router/pkg/configsnapshot/historylock "$APP"/src/semantic-router/pkg/configsnapshot/
       cp "$SR"/src/vllm-sr/pyproject.toml "$APP"/src/vllm-sr/
       cp -a "$SR"/dashboard/backend "$APP"/dashboard/backend
       cd "$APP"/dashboard/backend
@@ -221,18 +225,15 @@ pipeline:
       mkdir -p /usr/local/bin
       cp /app/dashboard-backend /usr/local/bin/dashboard-backend
       cp -a /home/build/workspace/dashboard/frontend/dist/. /app/frontend/
-      cp -a /home/build/wizmap-dist/. /app/frontend/embedded/wizmap/
       cp "$SR"/src/vllm-sr/requirements.txt /app/requirements.txt
       install -m0444 "$SR"/src/vllm-sr/pyproject.toml /app/pyproject.toml
       cp -a "$SR"/src/vllm-sr/cli/. /app/cli/
-      cp "$SR"/src/semantic-router/pkg/configschema/router-config-v0.3.schema.json \
+      cp "$SR"/src/semantic-router/pkg/configschema/router-config-v0.5.schema.json \
         /app/cli/config_schema/
       cp -a "$SR"/config/recipes/built-in/. /app/cli/model_assets/
       install -m755 "$SR"/src/vllm-sr/start-dashboard.sh /app/start-dashboard.sh
       install -m0644 "$SR"/src/vllm-sr/cli/templates/tools_db.json /app/config/tools_db.json
       cp -a "$SR"/config/knowledge_bases /app/config/knowledge_bases
-      install -m0644 "$SR"/dashboard/backend/config/openclaw-skills.json /app/config/openclaw-skills.json
-      cp -a "$SR"/dashboard/backend/skillpacks/. /app/skills/
       install -m755 "$SR"/dashboard/backend/entrypoint.sh /app/entrypoint.sh
       install -m755 "$SR"/dashboard/backend/entrypoint_permissions.py /app/entrypoint_permissions.py
 
