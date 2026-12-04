@@ -33,7 +33,7 @@ vars:
   # (MVS never downgrades), so once upstream ships >= these the bumps are
   # no-ops — retire the pins then.
   xnet_version: 0.63.0
-  otel_version: 1.47.0
+  otel_version: 1.48.0
 
 environment:
   contents:
