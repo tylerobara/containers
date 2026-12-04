@@ -4,8 +4,8 @@
 # Angular UI via pnpm, the Rust `authentik` core binary that `ak` execs
 # for server/worker, the locked uv venv, and the app tree laid out exactly
 # where upstream puts it (/authentik, /web/dist, /ak-root/.venv; the Rust
-# binary under /usr/bin — Wolfi is usrmerged). Upstream pins enforced here: python ==3.14.* (pyproject), rust 1.97.1
-# (rust-toolchain.toml == Wolfi rust-1.97), pnpm 11.20.0 (package.json
+# binary under /usr/bin — Wolfi is usrmerged). Upstream pins enforced here: python ==3.14.* (pyproject), rust 1.100
+# (rust-toolchain.toml == Wolfi rust-1.100), pnpm 12.23.0 (package.json
 # packageManager), uv lockfile (--locked).
 #
 # Deliberate deviations from the official image:
@@ -68,10 +68,12 @@ environment:
       # Angular UI (upstream node-builder stage).
       - nodejs-26
       - npm
-      # Rust core binary: rust-1.97 is upstream's exact pin; clang/cmake/
-      # go/perl are aws-lc-sys' build requirements (upstream installs the
-      # same set: cmake clang golang).
-      - rust-1.97
+      # Rust core binary: rust-1.100 is upstream's pin (rust-toolchain.toml
+      # says 1.100.0; melange installs no rustup, so Wolfi's 1.100.1-r1 is
+      # what compiles — same patch-drift as the old rust-1.97 = 1.97.1-rX).
+      # clang/cmake/go/perl are aws-lc-sys' build requirements (upstream
+      # installs the same set: cmake clang golang).
+      - rust-1.100
       - clang
       - cmake
       - go-1.26
@@ -104,7 +106,7 @@ vars:
   # SHA256 of the GitHub release tarball (tag version/<version>)
   sha256: 6f83ae98a096924a49b3c61641e8a6643ba2fc6c044e0b952fdeb440c81fb1ed
   # root package.json `packageManager` — upstream pins it in its Dockerfile
-  pnpm_version: "11.20.0"
+  pnpm_version: "12.23.0"
 
 pipeline:
   - runs: |
