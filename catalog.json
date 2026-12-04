@@ -217,6 +217,18 @@
       "description": "Rancher's local-path-provisioner, the lightweight local-volume StorageClass provisioner, built from upstream source by melange and assembled by apko on Wolfi."
     },
     {
+      "name": "metrics-server",
+      "display_name": "Metrics Server",
+      "dir": "metrics-server",
+      "apko": "metrics-server.yaml",
+      "workflow": "metrics-server.yml",
+      "category": "Kubernetes & Networking",
+      "primary_package": "metrics-server",
+      "upstream_url": "https://github.com/kubernetes-sigs/metrics-server",
+      "summary": "Kubernetes metrics-server, built from upstream source.",
+      "description": "The Kubernetes resource metrics API server behind kubectl top and autoscaling, built from upstream source by melange and assembled by apko on Wolfi."
+    },
+    {
       "name": "openbao",
       "display_name": "OpenBao",
       "dir": "openbao",
