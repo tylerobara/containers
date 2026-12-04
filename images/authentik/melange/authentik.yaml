@@ -22,7 +22,7 @@
 
 package:
   name: authentik
-  version: 2026.8.7
+  version: 2026.11.0
   epoch: 1  # autobahn floor 26.7.1 -> 26.10.1 (GHSA-pjh6-c8mg-3x7m)
   description: "authentik IDaaS server (SAML/OIDC/LDAP provider), built from upstream source"
   copyright:
@@ -102,7 +102,7 @@ environment:
 
 vars:
   # SHA256 of the GitHub release tarball (tag version/<version>)
-  sha256: 70db70814da4e9efb887d308ba976792a6e39d9cc88b8bd72a2b5938706ff534
+  sha256: 6f83ae98a096924a49b3c61641e8a6643ba2fc6c044e0b952fdeb440c81fb1ed
   # root package.json `packageManager` — upstream pins it in its Dockerfile
   pnpm_version: "11.20.0"
 
