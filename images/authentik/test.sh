@@ -38,9 +38,11 @@ check "web dist + krb5 + package symlinks" \
    && [ \"\$(readlink /packages)\" = /ak-root/packages ] \
    && [ \"\$(readlink /data/media)\" = /media ] && test -d /geoip"
 
-# 5. The ak entrypoint script parses under bash (its pipefail needs it).
+# 5. The ak entrypoint parses under its own interpreter (2026.11.0 turned
+# it from a bash wrapper into a python script; it execs PATH authentik).
 check "ak script syntax" \
-  docker run --rm --entrypoint bash "$IMAGE" -n /lifecycle/ak
+  docker run --rm --entrypoint /ak-root/.venv/bin/python "$IMAGE" \
+    -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' /lifecycle/ak
 
 # 6. No apk tooling shipped (prod images are busybox-only).
 check "no apk" \

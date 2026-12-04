@@ -4,8 +4,8 @@
 # Angular UI via pnpm, the Rust `authentik` core binary that `ak` execs
 # for server/worker, the locked uv venv, and the app tree laid out exactly
 # where upstream puts it (/authentik, /web/dist, /ak-root/.venv; the Rust
-# binary under /usr/bin — Wolfi is usrmerged). Upstream pins enforced here: python ==3.14.* (pyproject), rust 1.97.1
-# (rust-toolchain.toml == Wolfi rust-1.97), pnpm 11.20.0 (package.json
+# binary under /usr/bin — Wolfi is usrmerged). Upstream pins enforced here: python ==3.14.* (pyproject), rust 1.100
+# (rust-toolchain.toml == Wolfi rust-1.100), pnpm 12.23.0 (package.json
 # packageManager), uv lockfile (--locked).
 #
 # Deliberate deviations from the official image:
@@ -22,7 +22,7 @@
 
 package:
   name: authentik
-  version: 2026.8.7
+  version: 2026.11.0
   epoch: 1  # autobahn floor 26.7.1 -> 26.10.1 (GHSA-pjh6-c8mg-3x7m)
   description: "authentik IDaaS server (SAML/OIDC/LDAP provider), built from upstream source"
   copyright:
@@ -68,10 +68,12 @@ environment:
       # Angular UI (upstream node-builder stage).
       - nodejs-26
       - npm
-      # Rust core binary: rust-1.97 is upstream's exact pin; clang/cmake/
-      # go/perl are aws-lc-sys' build requirements (upstream installs the
-      # same set: cmake clang golang).
-      - rust-1.97
+      # Rust core binary: rust-1.100 is upstream's pin (rust-toolchain.toml
+      # says 1.100.0; melange installs no rustup, so Wolfi's 1.100.1-r1 is
+      # what compiles — same patch-drift as the old rust-1.97 = 1.97.1-rX).
+      # clang/cmake/go/perl are aws-lc-sys' build requirements (upstream
+      # installs the same set: cmake clang golang).
+      - rust-1.100
       - clang
       - cmake
       - go-1.26
@@ -102,9 +104,9 @@ environment:
 
 vars:
   # SHA256 of the GitHub release tarball (tag version/<version>)
-  sha256: 70db70814da4e9efb887d308ba976792a6e39d9cc88b8bd72a2b5938706ff534
+  sha256: 6f83ae98a096924a49b3c61641e8a6643ba2fc6c044e0b952fdeb440c81fb1ed
   # root package.json `packageManager` — upstream pins it in its Dockerfile
-  pnpm_version: "11.20.0"
+  pnpm_version: "12.23.0"
 
 pipeline:
   - runs: |
@@ -219,6 +221,11 @@ pipeline:
       cp -a "$S/locale" "$D/locale"
       cp -a "$S/blueprints" "$D/blueprints"
       cp -a "$S/lifecycle" "$D/lifecycle"
+      # 2026.11.0 replaced the lifecycle/ak bash wrapper with ak.py (whose
+      # shebang is the runtime venv python and which execs PATH authentik);
+      # the apko entrypoint runs /lifecycle/ak, so keep that name.
+      chmod 755 "$D/lifecycle/ak.py"
+      ln -s ak.py "$D/lifecycle/ak"
       cp -a "$S/packages" "$D/ak-root/packages"
       ln -s /ak-root/packages "$D/packages"
       install -m644 "$S/manage.py" "$D/manage.py"
@@ -242,7 +249,8 @@ pipeline:
       # the floor bumps below change these majors; import-check them too
       ./ak-root/.venv/bin/python -c 'import oauthlib.oauth2, twisted.internet.reactor, aiohttp, urllib3, dns.resolver, multidict, msgpack, opentelemetry.trace'
       ./usr/bin/authentik --help >/dev/null 2>&1 || ./usr/bin/authentik --version >/dev/null
-      head -1 lifecycle/ak | grep -q '#!/usr/bin/env bash'
+      head -1 lifecycle/ak | grep -q '^#!/ak-root/\.venv/bin/python'
+      test -x lifecycle/ak
       test -f etc/authentik-krb5.conf
       # vite builds per-app bundles (no top-level index.html) — the dirs
       # wireit declares + the artifact cargo embeds are the real contract

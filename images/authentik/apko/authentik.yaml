@@ -24,8 +24,9 @@ contents:
     - busybox
     - ca-certificates-bundle
 
-    # Interpreter for the melange-built venv + bash for the ak script
-    # (pipefail — busybox ash can't); listed explicitly so neither floats.
+    # Interpreter for the melange-built venv + bash for `ak bash`/`ak sh`
+    # passthrough and ops shells (busybox ash can't do much); listed
+    # explicitly so neither floats.
     - python-3.14
     - bash
 
