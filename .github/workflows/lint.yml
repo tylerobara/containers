@@ -36,7 +36,9 @@ jobs:
 
       - name: shellcheck (per-image smoke tests)
         run: |
-          # pinned, like actionlint above: :stable floated to a release with
-          # new checks (SC2337) and broke the gate repo-wide on old files
+          # pinned, like actionlint above: :stable floated to 0.12.0, whose
+          # new SC2337 broke the gate repo-wide on pre-existing test.sh
+          # files; 0.11.0 is the version that kept it green (0.10.0 is even
+          # older — it flags SC2015 on the house `A && fail || true` idiom)
           docker run --rm -v "$PWD:/work:ro" -w /work \
-            koalaman/shellcheck:v0.10.0 images/*/test.sh
+            koalaman/shellcheck:v0.11.0 images/*/test.sh
