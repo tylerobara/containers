@@ -40,6 +40,12 @@ vars:
   # to this image too); no-ops once upstream ships >= these.
   xnet_version: 0.63.0
   gojose_version: 4.1.9
+  # otel/sdk/log is still at the pre-1.0 line 3.7.17 pins, which
+  # GHSA-q7gw-24fr-5p69 (AttributeValueLengthLimit bypass) never fixed;
+  # raising only this module drags otel, sdk and trace to 1.47.0 too (MVS),
+  # clearing the whole family. Mirror of images/traefik (incl. its
+  # bot:skip — 1.48 breaks otellogrus' go.sum).
+  otelsdklog_version: 1.47.0  # bot:skip
   knative_pkg_version: 0.0.0-20260531000007-52dbd5ece63f
   # Select knative.dev/networking explicitly (v3.7.17 go.mod's own pin): the
   # pkg raise re-resolves the module graph, and `go get` prunes networking
@@ -113,6 +119,7 @@ pipeline:
       # ships >= these.
       go get golang.org/x/net@v${{vars.xnet_version}} \
         github.com/go-jose/go-jose/v4@v${{vars.gojose_version}} \
+        go.opentelemetry.io/otel/sdk/log@v${{vars.otelsdklog_version}} \
         knative.dev/pkg@v${{vars.knative_pkg_version}} \
         knative.dev/networking@v${{vars.knative_networking_version}}
       # -w but NOT -s: Chainguard's go-fips guidance keeps the symbol table
@@ -149,6 +156,15 @@ pipeline:
         | awk -F'\t' '$3=="github.com/go-jose/go-jose/v4"{print $4; exit}')
       [ "$(printf '%s\n%s\n' "$gjver" "v${{vars.gojose_version}}" | sort -V | head -1)" = "v${{vars.gojose_version}}" ] \
         || { echo "go-jose/v4 is '$gjver' in the binary, want >= v${{vars.gojose_version}}"; exit 1; }
+      slver=$(go version -m "${{targets.destdir}}/usr/bin/traefik" \
+        | awk -F'\t' '$3=="go.opentelemetry.io/otel/sdk/log"{print $4; exit}')
+      [ "$(printf '%s\n%s\n' "$slver" "v${{vars.otelsdklog_version}}" | sort -V | head -1)" = "v${{vars.otelsdklog_version}}" ] \
+        || { echo "otel/sdk/log is '$slver' in the binary, want >= v${{vars.otelsdklog_version}}"; exit 1; }
+      for m in go.opentelemetry.io/otel go.opentelemetry.io/otel/sdk go.opentelemetry.io/otel/trace; do
+        mv=$(go version -m "${{targets.destdir}}/usr/bin/traefik" | awk -F'\t' -v m="$m" '$3==m{print $4; exit}')
+        [ "$(printf '%s\n%s\n' "$mv" "v${{vars.otelsdklog_version}}" | sort -V | head -1)" = "v${{vars.otelsdklog_version}}" ] \
+          || { echo "$m is '$mv' in the binary, want >= v${{vars.otelsdklog_version}} (GHSA-q7gw-24fr-5p69 family)"; exit 1; }
+      done
       kvver=$(go version -m "${{targets.destdir}}/usr/bin/traefik" \
         | awk -F'\t' '$3=="knative.dev/pkg"{print $4; exit}')
       [ "$(printf '%s\n%s\n' "$kvver" "v${{vars.knative_pkg_version}}" | sort -V | head -1)" = "v${{vars.knative_pkg_version}}" ] \
