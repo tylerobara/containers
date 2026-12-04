@@ -221,6 +221,11 @@ pipeline:
       cp -a "$S/locale" "$D/locale"
       cp -a "$S/blueprints" "$D/blueprints"
       cp -a "$S/lifecycle" "$D/lifecycle"
+      # 2026.11.0 replaced the lifecycle/ak bash wrapper with ak.py (whose
+      # shebang is the runtime venv python and which execs PATH authentik);
+      # the apko entrypoint runs /lifecycle/ak, so keep that name.
+      chmod 755 "$D/lifecycle/ak.py"
+      ln -s ak.py "$D/lifecycle/ak"
       cp -a "$S/packages" "$D/ak-root/packages"
       ln -s /ak-root/packages "$D/packages"
       install -m644 "$S/manage.py" "$D/manage.py"
@@ -244,7 +249,8 @@ pipeline:
       # the floor bumps below change these majors; import-check them too
       ./ak-root/.venv/bin/python -c 'import oauthlib.oauth2, twisted.internet.reactor, aiohttp, urllib3, dns.resolver, multidict, msgpack, opentelemetry.trace'
       ./usr/bin/authentik --help >/dev/null 2>&1 || ./usr/bin/authentik --version >/dev/null
-      head -1 lifecycle/ak | grep -q '#!/usr/bin/env bash'
+      head -1 lifecycle/ak | grep -q '^#!/ak-root/\.venv/bin/python'
+      test -x lifecycle/ak
       test -f etc/authentik-krb5.conf
       # vite builds per-app bundles (no top-level index.html) — the dirs
       # wireit declares + the artifact cargo embeds are the real contract
