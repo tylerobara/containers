@@ -1,0 +1,32 @@
+# metrics-server image, assembled by apko (no Dockerfile). The binary is built
+# from the upstream release tarball by melange (see
+# ../melange/metrics-server.yaml). Upstream uses distroless/static; this is the
+# equivalent shell-free Wolfi base. The deploy manifests and Helm chart pass
+# only args, set runAsUser 1000 themselves and mount an emptyDir on /tmp.
+
+contents:
+  repositories:
+    - https://packages.wolfi.dev/os
+  keyring:
+    - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+  packages:
+    - ca-certificates-bundle
+    # Built by melange; supplied via --repository-append at build time.
+    - metrics-server
+
+accounts:
+  groups:
+    - groupname: nonroot
+      gid: 65532
+  users:
+    - username: nonroot
+      uid: 65532
+      gid: 65532
+      shell: /bin/false
+  run-as: 65532
+
+environment:
+  PATH: /usr/sbin:/sbin:/usr/bin:/bin
+
+entrypoint:
+  command: /usr/bin/metrics-server

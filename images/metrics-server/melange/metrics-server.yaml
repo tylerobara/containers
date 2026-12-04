@@ -1,0 +1,141 @@
+# Melange build for metrics-server (github.com/kubernetes-sigs/metrics-server)
+# off the release tarball with upstream's build contract (Makefile `build`:
+# CGO_ENABLED=0, -trimpath, -w + the client-go version ldflags).
+#
+# !!! BUILD WITH go-1.26, NOT go-1.27 !!!
+# Go 1.27 backs encoding/json with the v2 implementation, and with the
+# kube-openapi that metrics-server 0.9.1 pins, the served /openapi/v2 document
+# then leaks raw Go struct fields (ArbitraryKeys, SchemaProps,
+# SwaggerSchemaProps, Extensions). It is still valid JSON, but gnostic cannot
+# turn it into protobuf, so every kube-apiserver aggregating it answers
+# protobuf /openapi/v2 requests with 503. client-go >= 0.37 clients (Argo CD
+# 3.6) ask for protobuf only and stop syncing. The `openapi check` step below
+# fails the build if this ever comes back; do not remove it when moving to a
+# newer toolchain or a newer upstream release.
+#
+# Wolfi ships its own metrics-server package, hence provider-priority + high
+# epoch: resolution can never silently pick Wolfi's build.
+#
+# Bump `version` + `vars.sha256` on each release
+# (https://github.com/kubernetes-sigs/metrics-server/releases) — the
+# update-versions bot covers this row.
+
+package:
+  name: metrics-server
+  version: 0.9.1
+  epoch: 100
+  description: "Kubernetes metrics-server built from upstream source"
+  copyright:
+    - license: Apache-2.0
+  dependencies:
+    provider-priority: 100
+
+vars:
+  # SHA256 of the GitHub release tarball
+  sha256: c4794210ff5903e5335b07315ae6e662b7568a33397b776f9c9f753b5a641569
+  # Upstream 0.9.1 pins modules with known advisories (grype Critical down to
+  # Low). go get only raises requirements (MVS never downgrades), so once
+  # upstream ships >= these the bump is a no-op — retire the pin then.
+  xnet_version: 0.63.0
+  grpc_version: 1.85.0
+  otel_version: 1.47.0
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      # Upstream's toolchain line. See the header before changing this.
+      - go-1.26
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build
+      curl -fsSL --retry 8 --retry-delay 15 --retry-all-errors \
+        "https://github.com/kubernetes-sigs/metrics-server/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/ms.tar.gz
+      echo "${{vars.sha256}}  /home/build/ms.tar.gz" | sha256sum -c -
+      cd /home/build
+      tar xf ms.tar.gz && rm ms.tar.gz
+
+  - working-directory: /home/build/metrics-server-${{package.version}}
+    runs: |
+      export CGO_ENABLED=0 GOTOOLCHAIN=local
+      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.26/bin"
+      go get \
+        golang.org/x/net@v${{vars.xnet_version}} \
+        google.golang.org/grpc@v${{vars.grpc_version}} \
+        go.opentelemetry.io/otel@v${{vars.otel_version}} \
+        go.opentelemetry.io/otel/trace@v${{vars.otel_version}} \
+        go.opentelemetry.io/otel/sdk@v${{vars.otel_version}} \
+        go.opentelemetry.io/otel/exporters/otlp/otlptrace@v${{vars.otel_version}} \
+        go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v${{vars.otel_version}}
+      go mod tidy
+
+      # openapi check: build the metrics API definitions with the same config
+      # the server uses and run the JSON -> gnostic conversion that
+      # kube-apiserver needs. Same toolchain and modules as the binary below.
+      mkdir -p openapicheck
+      cat > openapicheck/openapi_test.go <<'GO'
+      package openapicheck
+
+      import (
+      	"encoding/json"
+      	"testing"
+
+      	openapi_v2 "github.com/google/gnostic-models/openapiv2"
+      	openapinamer "k8s.io/apiserver/pkg/endpoints/openapi"
+      	genericapiserver "k8s.io/apiserver/pkg/server"
+      	"k8s.io/kube-openapi/pkg/builder"
+      	"k8s.io/kube-openapi/pkg/validation/spec"
+      	"k8s.io/metrics/pkg/apis/metrics/v1beta1"
+
+      	"sigs.k8s.io/metrics-server/pkg/api"
+      	generated "sigs.k8s.io/metrics-server/pkg/api/generated/openapi"
+      )
+
+      func TestOpenAPIv2ConvertsToProtobuf(t *testing.T) {
+      	cfg := genericapiserver.DefaultOpenAPIConfig(generated.GetOpenAPIDefinitions, openapinamer.NewDefinitionNamer(api.Scheme))
+      	doc, err := builder.BuildOpenAPIDefinitionsForResources(cfg,
+      		v1beta1.PodMetricsList{}.OpenAPIModelName(), v1beta1.NodeMetricsList{}.OpenAPIModelName())
+      	if err != nil {
+      		t.Fatal(err)
+      	}
+      	// the definitions-only builder leaves the envelope empty
+      	doc.Swagger = "2.0"
+      	doc.Info = &spec.Info{InfoProps: spec.InfoProps{Title: "check", Version: "v1"}}
+      	b, err := json.Marshal(doc)
+      	if err != nil {
+      		t.Fatal(err)
+      	}
+      	if _, err := openapi_v2.ParseDocument(b); err != nil {
+      		t.Fatalf("/openapi/v2 cannot be converted to protobuf:\n%v", err)
+      	}
+      }
+      GO
+      go test -count=1 ./openapicheck/
+      rm -r openapicheck
+
+      go build -trimpath -buildvcs=false \
+        -ldflags "-w -X k8s.io/client-go/pkg/version.gitVersion=v${{package.version}}" \
+        -o metrics-server ./cmd/metrics-server
+      install -Dm755 metrics-server "${{targets.destdir}}/usr/bin/metrics-server"
+
+  - runs: |
+      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.26/bin"
+      bin="${{targets.destdir}}/usr/bin/metrics-server"
+      "$bin" --version | grep -qx "v${{package.version}}"
+      # toolchain and dependency floors, read from the embedded build info
+      go version "$bin" | grep -q ' go1\.26'
+      for want in \
+        "golang.org/x/net v${{vars.xnet_version}}" \
+        "google.golang.org/grpc v${{vars.grpc_version}}" \
+        "go.opentelemetry.io/otel/sdk v${{vars.otel_version}}"; do
+        go version -m "$bin" \
+          | awk -v m="${want% *}" -v v="${want#* }" '$2==m && $3==v {found=1} END{exit !found}'
+      done

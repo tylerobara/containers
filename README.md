@@ -21,6 +21,7 @@ base. **No Dockerfiles anywhere.**
 | Homepage | `ghcr.io/tylerobara/containers/homepage` | [`images/homepage/`](images/homepage/) |
 | Web-Check | `ghcr.io/tylerobara/containers/web-check` | [`images/web-check/`](images/web-check/) |
 | Local Path Provisioner | `ghcr.io/tylerobara/containers/local-path-provisioner` | [`images/local-path-provisioner/`](images/local-path-provisioner/) |
+| Metrics Server | `ghcr.io/tylerobara/containers/metrics-server` | [`images/metrics-server/`](images/metrics-server/) |
 | Gatus | `ghcr.io/tylerobara/containers/gatus` | [`images/gatus/`](images/gatus/) |
 | Kubernetes Reflector | `ghcr.io/tylerobara/containers/kubernetes-reflector` | [`images/kubernetes-reflector/`](images/kubernetes-reflector/) |
 | Dozzle | `ghcr.io/tylerobara/containers/dozzle` | [`images/dozzle/`](images/dozzle/) |
@@ -44,10 +45,10 @@ build/scan data at `data/index.json`. See [`site/README.md`](site/README.md).
 
 ## CI
 
-One workflow per image family — `alpine-k8s.yml`, `bitnami-postgres.yml`, `cert-manager.yml`, `cilium.yml`, `cloudflared.yml`, `cloudnative-pg-operator.yml`, `dokuwiki.yml`, `dozzle.yml`, `external-secrets.yml`, `frr.yml`, `gatus.yml`, `grafana-image-renderer.yml`, `guacamole-server.yml`, `homepage.yml`, `k8s-sidecar.yml`, `keycloak.yml`, `kubernetes-reflector.yml`, `local-path-provisioner.yml`, `metallb.yml`, `openbao.yml`, `os-shell.yml`, `pocket-id.yml`, `postgres.yml`, `traefik.yml`, `flux.yml`, `valkey.yml`, `valkey-operator.yml`, `vllm-sr-dashboard.yml`, `web-check.yml` — so a change to one image can never rebuild or cancel another.
+One workflow per image family — `alpine-k8s.yml`, `bitnami-postgres.yml`, `cert-manager.yml`, `cilium.yml`, `cloudflared.yml`, `cloudnative-pg-operator.yml`, `dokuwiki.yml`, `dozzle.yml`, `external-secrets.yml`, `frr.yml`, `gatus.yml`, `grafana-image-renderer.yml`, `guacamole-server.yml`, `homepage.yml`, `k8s-sidecar.yml`, `keycloak.yml`, `kubernetes-reflector.yml`, `local-path-provisioner.yml`, `metallb.yml`, `metrics-server.yml`, `openbao.yml`, `os-shell.yml`, `pocket-id.yml`, `postgres.yml`, `traefik.yml`, `flux.yml`, `valkey.yml`, `valkey-operator.yml`, `vllm-sr-dashboard.yml`, `web-check.yml` — so a change to one image can never rebuild or cancel another.
 Routing is the native `on.push.paths` filter: a bump PR/push rebuilds **only
 the image whose directory moved**; each workflow's daily schedule rebuilds just
-its own image (fresh Wolfi CVE patches), staggered 06:00/06:05/06:10/06:15/06:20/06:25/06:30/06:35/06:40/06:45/06:50/06:55/07:00/07:05/07:10/07:15/07:20/07:25/07:35/07:40/07:45/07:50/07:55/08:00/08:05 UTC.
+its own image (fresh Wolfi CVE patches), staggered 06:00/06:05/06:10/06:15/06:20/06:25/06:30/06:35/06:40/06:45/06:50/06:55/07:00/07:05/07:10/07:15/07:20/07:25/07:35/07:40/07:45/07:50/07:55/08:00/08:05/08:30 UTC.
 
 Postgres additionally keeps a `detect-changes` job that turns the diff into its
 per-major matrix. Publish → smoke test → grype → cosign keyless sign **only
@@ -66,7 +67,7 @@ build).
 The **update-versions** workflow checks upstream daily (PGDG ftp for each
 tracked `postgresql-<major>`, GitHub releases for the operator, openbao,
 homepage, dokuwiki, grafana-image-renderer, cilium, cert-manager, frr-k8s,
-k8s-sidecar, local-path-provisioner, gatus, dozzle, kubernetes-reflector,
+k8s-sidecar, local-path-provisioner, metrics-server, gatus, dozzle, kubernetes-reflector,
 alpine-k8s (whose row bumps the image VERSION on new kubectl patches),
 alpine-k8s helm (the helm binary the alpine-k8s image builds from source,
 3.x line only — releases/latest is helm 4, so the row filters the tag list),
@@ -95,6 +96,7 @@ config. Review the PR, then:
    / `cloudnative-pg-operator.yml` / `openbao.yml` / `dokuwiki.yml` /
    `grafana-image-renderer.yml` / `cilium.yml` / `cert-manager.yml` /
    `metallb.yml` / `k8s-sidecar.yml` / `local-path-provisioner.yml` /
+   `metrics-server.yml` /
    `gatus.yml` / `homepage.yml` / `dozzle.yml` / `kubernetes-reflector.yml` /
    `alpine-k8s.yml` / `frr.yml` / `traefik.yml` / `pocket-id.yml` /
    `valkey.yml` / `external-secrets.yml` / `cloudflared.yml` /

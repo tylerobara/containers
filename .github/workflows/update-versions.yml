@@ -4,7 +4,8 @@ name: update-versions
 # this repo's image families. Checks upstream (PGDG ftp for each tracked
 # postgresql-<major>.yaml, GitHub releases for the operator, openbao, homepage,
 # dokuwiki, grafana-image-renderer, cilium, cert-manager, frr-k8s, k8s-sidecar,
-# authentik (tags are version/<x.y.z>), local-path-provisioner, gatus and
+# authentik (tags are version/<x.y.z>), local-path-provisioner,
+# metrics-server, gatus and
 # web-check (GitHub TAGS, not releases —
 # upstream's releases/latest lags its tag list);
 # cilium-envoy follows cilium's own images/cilium/Dockerfile pin and gets its
@@ -27,7 +28,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "Comma-separated rows to check, e.g. postgresql-16,bitnami-postgresql-16,operator,openbao,cilium,cilium-envoy,metallb,frr-k8s,k8s-sidecar,local-path-provisioner,gatus,homepage,web-check,go-deps (blank = all)"
+        description: "Comma-separated rows to check, e.g. postgresql-16,bitnami-postgresql-16,operator,openbao,cilium,cilium-envoy,metallb,frr-k8s,k8s-sidecar,local-path-provisioner,metrics-server,gatus,homepage,web-check,go-deps (blank = all)"
         required: false
         default: ""
 
@@ -552,6 +553,23 @@ jobs:
             else
               bump_row k8s-sidecar images/k8s-sidecar/melange/k8s-sidecar.yaml "$latest" \
                 "https://github.com/kiwigrid/k8s-sidecar/archive/refs/tags/${latest}.tar.gz" k8s-sidecar
+            fi
+          fi
+
+          # --- metrics-server: releases also carry the Helm chart's
+          # `metrics-server-helm-chart-X.Y.Z` tags, so filter for plain vX.Y.Z ---
+          if want metrics-server; then
+            yaml=images/metrics-server/melange/metrics-server.yaml
+            latest=$(gh api 'repos/kubernetes-sigs/metrics-server/releases?per_page=50' \
+              --jq '.[] | select(.draft or .prerelease | not) | .tag_name' \
+              | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v//' | sort -V | tail -1)
+            if [ -z "$latest" ]; then
+              echo "::error::metrics-server: no release found upstream"
+              FAILED=1
+            else
+              bump_row metrics-server "$yaml" "$latest" \
+                "https://github.com/kubernetes-sigs/metrics-server/archive/refs/tags/v${latest}.tar.gz" \
+                metrics-server
             fi
           fi
 
