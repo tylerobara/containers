@@ -931,15 +931,12 @@ jobs:
           # fleet. One PR for all files; validate per touched family. ---
           if want go-deps; then
             dep_yamls="" dep_rows="" dep_failed=0
-            # Literal backslash-dollar for the patterns below (the melange
-            # configs embed a dollar-brace vars marker): ANSI-C quoting keeps
-            # any dollar out of the single-quoted patterns (actionlint's
-            # shellcheck flags single-quoted ones) and gives grep/sed the
-            # same escaped-dollar bytes the original inline pattern had.
-            d=$'\\$'
             for yaml in images/*/melange/*.yaml; do
-              pairs=$(grep -oE '[A-Za-z0-9._-]+\.[A-Za-z0-9./_-]+@v'"$d"'\{\{vars\.[A-Za-z0-9_]+_version\}\}' "$yaml" \
-                | sed -E 's/@v'"$d"'\{\{vars\.([A-Za-z0-9_]+)_version\}\}$/ \1/' | sort -u) || true
+              # The \$ escape keeps the literal dollar-brace vars marker
+              # intact; actionlint neutralizes real expressions first, so
+              # the checker reads this single-quoted pattern clean.
+              pairs=$(grep -oE '[A-Za-z0-9._-]+\.[A-Za-z0-9./_-]+@v\$\{\{vars\.[A-Za-z0-9_]+_version\}\}' "$yaml" \
+                | sed -E 's/@v\$\{\{vars\.([A-Za-z0-9_]+)_version\}\}$/ \1/' | sort -u) || true
               [ -n "$pairs" ] || continue
               while read -r mod var; do
                 [ -n "$mod" ] || continue
@@ -967,7 +964,9 @@ jobs:
                   git checkout -- "$yaml"; dep_failed=1; continue
                 fi
                 dep_yamls="$dep_yamls $yaml"
-                dep_rows="$dep_rows$(printf '          - `%s` `%s` -> `%s` (`%s`)\n' "$mod" "$cur" "$latest" "$yaml")"
+                # backticks in a single-quoted printf format trip SC2016 too;
+                # escape them and append the row in double quotes
+                dep_rows="$dep_rows            - \`$mod\` \`$cur\` -> \`$latest\` (\`$yaml\`)"$'\n'
                 echo "go-deps: $mod $cur -> $latest" >> "$GITHUB_STEP_SUMMARY"
               done <<< "$pairs"
             done
