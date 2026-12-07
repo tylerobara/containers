@@ -20,7 +20,7 @@
 
 package:
   name: traefik
-  version: 3.8.0
+  version: 3.8.1
   epoch: 103
   description: "Traefik reverse proxy built from upstream source"
   copyright:
@@ -30,7 +30,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball
-  sha256: 9c3a5a5aefd7d77cc2c7052b47cba3bb88764a81e07e5504aa9a7f0445e908a0
+  sha256: ae8a509818dccf1ba2beadbb2d794bc2686dc942890a152bd019b771961938d6
   # Upstream 3.7.14 pins a vulnerable Go module (grype Critical/High in
   # x/net <0.60.0); we `go get` them up to the patched releases before
   # compiling. go get only raises requirements (MVS never downgrades), so
