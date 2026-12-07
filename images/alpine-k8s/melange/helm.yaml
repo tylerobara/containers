@@ -33,7 +33,7 @@
 
 package:
   name: helm
-  version: 3.22.1
+  version: 3.22.2
   epoch: 100
   description: "Helm 3 Kubernetes package manager built from upstream source"
   copyright:
@@ -43,10 +43,10 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball
-  sha256: f0e596af707e2e5c0411d1dd314264450fd68fa484c87fb9fdf1c3beed4323b9
+  sha256: 2a8b5d8ae8a947e149a7fdc8fdd16e02666710c4f17e59d830e50d492f0833f8
   # git rev-parse of the v<version> tag (helm.sh/helm/v3/internal/version
   # .gitCommit stamp), from `gh api repos/helm/helm/git/ref/tags/v<version>`
-  git_commit: 82d667cb4ce9257fa33faf43d9510cd595a62230
+  git_commit: 223b118e90af2f4adbbc88e6ca2d19a3a59245cf
 
 environment:
   contents:

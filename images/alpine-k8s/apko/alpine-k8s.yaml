@@ -32,7 +32,7 @@ contents:
     # pipelines — so pin the exact version our own build ships (epoch 100),
     # since apk would otherwise prefer Wolfi's higher 4.x. Keep this in sync
     # with the melange config; the workflow's lock guard fails on drift.
-    - helm=3.22.1-r100
+    - helm=3.22.2-r100
     - kustomize
     - jq
     - yq
