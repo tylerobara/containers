@@ -12,7 +12,7 @@
 
 package:
   name: dokuwiki
-  version: 2026.07.14c
+  version: 2026.07.14d
   epoch: 100
   description: "DokuWiki — standards compliant, simple and fast Wiki"
   copyright:
@@ -22,7 +22,7 @@ package:
 
 vars:
   # SHA256 of https://download.dokuwiki.org/src/dokuwiki/dokuwiki-2026-07-14c.tgz
-  sha256: 7e9b4dcb5ecb91a57f71b9b77dcec7bcf929959881464796611349ed1d183176
+  sha256: 7fcbffd115f53155525f243e591b492198df47c7244fc67a47cbe767e4a608b1
 
 environment:
   contents:
