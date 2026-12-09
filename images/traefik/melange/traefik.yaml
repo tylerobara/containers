@@ -48,7 +48,7 @@ vars:
   # unbounded request-body memory exhaustion in admission webhooks — linked
   # via the Knative ingress provider; fix commit knative/pkg#3363, upstream
   # 3.7.16 still pins the 2025-12-16 snapshot).
-  xnet_version: 0.63.0
+  xnet_version: 0.64.0
   gojose_version: 4.1.9
   # bot:skip 1.48.0 fails the build: upstream's contrib bridges are still at
   # otellogrus v0.20.1, whose go.sum has no entry for otel/log from 1.48

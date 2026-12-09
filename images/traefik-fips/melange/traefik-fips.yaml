@@ -38,7 +38,7 @@ vars:
   sha256: f8cffb3f7b4d5b388952e03c399ffdffaa11699033c157d7b4b4e9762d63e0c7
   # Same dependency raises as images/traefik (grype 0-findings gate applies
   # to this image too); no-ops once upstream ships >= these.
-  xnet_version: 0.63.0
+  xnet_version: 0.64.0
   gojose_version: 4.1.9
   # otel/sdk/log is still at the pre-1.0 line 3.7.17 pins, which
   # GHSA-q7gw-24fr-5p69 (AttributeValueLengthLimit bypass) never fixed;
