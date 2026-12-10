@@ -14,7 +14,7 @@
 
 package:
   name: source-controller
-  version: 1.10.2
+  version: 1.10.3
   epoch: 101
   description: "Flux source-controller built from upstream source"
   copyright:
@@ -24,7 +24,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball
-  sha256: 6864fe586ce5494c2004f34fb4e186d0c2e2423db1b236855c87af624e3b8d6b
+  sha256: ff00a092aaf65c6642044d32711056c2692014d60a2dbb865a1ad0ed4061a1b8
   # Flag unique to this controller among the flux four; the verify step
   # greps it out of the flag dump to prove the right main package was built.
   ident_flag: helm-index-max-size
