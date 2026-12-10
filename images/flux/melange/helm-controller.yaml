@@ -14,7 +14,7 @@
 
 package:
   name: helm-controller
-  version: 1.7.2
+  version: 1.7.3
   epoch: 100
   description: "Flux helm-controller built from upstream source"
   copyright:
@@ -24,7 +24,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball
-  sha256: 4098b07da636e374df9dff7a435acb686d7e1a511a914882b30a620326a1a145
+  sha256: 6082a97c5c96ade3bf653fdf0e80d3065c886743b5ec2d6d5436af5a462b9b62
   # Flag unique to this controller among the flux four; the verify step
   # greps it out of the flag dump to prove the right main package was built.
   ident_flag: oom-watch-interval
