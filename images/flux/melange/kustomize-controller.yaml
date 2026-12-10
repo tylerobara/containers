@@ -14,7 +14,7 @@
 
 package:
   name: kustomize-controller
-  version: 1.10.2
+  version: 1.10.3
   epoch: 100
   description: "Flux kustomize-controller built from upstream source"
   copyright:
@@ -24,7 +24,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball
-  sha256: d33eccb03dac75ac8232d963bca1f7ee8979a2695b33b7756a514657cae3df0e
+  sha256: 2778a06a3814b0fc01479b08a5a85664249cb506c80b2c254490f7603cbe8704
   # Flag unique to this controller among the flux four; the verify step
   # greps it out of the flag dump to prove the right main package was built.
   ident_flag: concurrent-ssa
