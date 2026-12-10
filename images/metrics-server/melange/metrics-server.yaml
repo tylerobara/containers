@@ -36,8 +36,8 @@ vars:
   # Upstream 0.9.1 pins modules with known advisories (grype Critical down to
   # Low). go get only raises requirements (MVS never downgrades), so once
   # upstream ships >= these the bump is a no-op — retire the pin then.
-  xnet_version: 0.63.0
-  grpc_version: 1.85.0
+  xnet_version: 0.65.0
+  grpc_version: 1.85.1
   otel_version: 1.48.0
 
 environment:
