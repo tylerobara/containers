@@ -8,12 +8,12 @@
 # replication and never runs repmgr); the extension files land in the /opt
 # server's $libdir/$sharedir so CREATE EXTENSION repmgr works.
 #
-# Bump manually: https://github.com/EnterpriseDB/repmgr/tags (5.5.1 is the
+# Bump manually: https://github.com/EnterpriseDB/repmgr/tags (5.5.2 is the
 # current release; the update-versions bot only bumps the postgresql configs).
 
 package:
   name: repmgr-18
-  version: 5.5.1
+  version: 5.5.2
   epoch: 100
   description: "repmgr for PostgreSQL 18, bitnami /opt layout"
   copyright:
@@ -23,7 +23,7 @@ package:
 
 vars:
   # SHA256 of the GitHub tag-archive tarball
-  sha256: 3df5d191f6b049969f1f54280f918d160f0ef28bbba2c61ee2a21ee8128ccff4
+  sha256: d3924c82b13574bf5ff8201f268f2bf62763a7a24573e8aa85e5902de5379a17
 
 environment:
   contents:
