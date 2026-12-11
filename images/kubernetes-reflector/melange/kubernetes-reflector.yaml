@@ -19,7 +19,7 @@
 package:
   name: kubernetes-reflector
   version: 10.0.81
-  epoch: 100
+  epoch: 101  # System.Text.Json 11.0.1 floor (two High .NET DoS advisories)
   description: "Kubernetes Reflector built from upstream source"
   copyright:
     - license: Apache-2.0
@@ -29,6 +29,12 @@ package:
 vars:
   # SHA256 of the GitHub release tarball
   sha256: 2e51180d851dc0150f822a4098647f41a42cb97bb38c9b7cd9944bb06df6906a
+  # Upstream's ES.FX.Ignite.Serilog -> Serilog.Settings.Configuration 11.0.0
+  # -> Microsoft.Extensions.DependencyModel 11.0.0 pulls System.Text.Json
+  # 11.0.0, which GHSA-jhxf-6qff-p2jg / GHSA-mr7c-36pq-2g89 (High, .NET
+  # DoS) mark vulnerable; 11.0.1 fixes both. CPM has no transitive override,
+  # so add it as a direct PackageReference (direct-dependency-wins).
+  stj_version: "11.0.1"
 
 environment:
   contents:
@@ -68,6 +74,11 @@ pipeline:
       # ~/.dotnet + ~/.nuget writes OUT of /home/build (its 0700 root dirs
       # break the workspace xattr store), and opt out of the first-run noise.
       export HOME=/root DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+      # With central package management, adding a direct PackageReference
+      # (and its matching PackageVersion) forces NuGet's direct-dependency-
+      # wins resolution to the patched STJ over the transitive 11.0.0.
+      dotnet add src/ES.Kubernetes.Reflector/ES.Kubernetes.Reflector.csproj \
+        package System.Text.Json --version ${{vars.stj_version}}
       dotnet publish src/ES.Kubernetes.Reflector/ES.Kubernetes.Reflector.csproj \
         -c Release -o publish -r "$RID" --self-contained true \
         /p:Version=${{package.version}} \
@@ -97,6 +108,11 @@ pipeline:
       # version is asserted from the stamped assembly metadata and the
       # boot is asserted against the helm chart's liveness path.
       tree="${{targets.destdir}}/usr/lib/kubernetes-reflector"
+      # The floor must land in the publish deps manifest, not just the
+      # restored graph: the two High advisories are fixed in 11.0.1.
+      grep -q "\"System.Text.Json/${{vars.stj_version}}\"" \
+        "$tree/ES.Kubernetes.Reflector.deps.json" \
+        || { echo "System.Text.Json floor missing from deps.json"; exit 1; }
       # The /p:InformationalVersion= stamp must be embedded in the managed
       # assembly (runtime assembly versions are 10.0.1xx, never this app's
       # 10.0.65, so the match is unambiguous).
