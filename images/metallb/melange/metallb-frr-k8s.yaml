@@ -15,7 +15,8 @@
 # ENTRYPOINT (every consumer passes an explicit command) so neither do we.
 #
 # Go deps at 0.0.27 need two preemptive bumps: the build list carries
-# golang.org/x/net v0.57.0 (Critical/High advisories fixed in 0.60.0) and
+# golang.org/x/net v0.57.0 (Critical/High advisories fixed in 0.60.0;
+# GO-2026-7051 IDNA CPU exhaustion fixed in 0.64.0, floored at 0.65.0) and
 # otel sdk/trace v1.45.0 (Medium GHSA-q7gw-24fr-5p69, fixed in 1.47.0), so
 # we `go get` them up before compiling. Like the metallb pair, go get only
 # raises requirements, so these are no-ops once upstream ships >= these —
@@ -24,7 +25,7 @@
 package:
   name: metallb-frr-k8s
   version: 0.0.27
-  epoch: 101
+  epoch: 102  # x/net 0.65.0 floor (GO-2026-7051)
   description: "frr-k8s (MetalLB's FRR integration) built from upstream source"
   copyright:
     - license: Apache-2.0
@@ -35,7 +36,7 @@ vars:
   # SHA256 of the GitHub release tarball
   sha256: 4dca9e2e5aa2a0e18f60a3caf278a9be1053714f43662dc15d75eea2ffdfa346
   # patched x/net release (see header)
-  xnet_version: 0.60.0
+  xnet_version: 0.65.0
   # patched otel release (see header)
   otel_version: 1.47.0
 
