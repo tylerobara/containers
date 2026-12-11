@@ -22,7 +22,7 @@
 package:
   name: gatus
   version: 5.38.0
-  epoch: 102
+  epoch: 103  # fiber 2.52.14 + compress 1.20.5 floors
   description: "Gatus health monitor and status page built from upstream source"
   copyright:
     - license: Apache-2.0
@@ -54,6 +54,13 @@ vars:
   xnet_version: 0.60.0 # bot:skip — x/net ≥0.63 requires x/crypto ≥0.59, which breaks openpgp (see above); coupled pair, bump together only when go-github/v48 is gone
   xcrypto_version: 0.57.0 # bot:skip — ≥0.58 deletes x/crypto/openpgp, go-github/v48 needs it (see above)
   brotli_version: 1.3.0
+  # GHSA-gcfq-8gqf-4876 (Medium, X-Real-IP spoofing in BalancerForward,
+  # fixed in fiber 2.52.14) and GHSA-fpmh-frq8-7rj8 (High, compress zstd
+  # panic on two-block frames, fixed in 1.20.2 — fleet floor is 1.20.5).
+  # Neither module's go.mod requires x/net/x/crypto, so the coupled pair
+  # below stays untouched.
+  fiber_version: 2.52.14
+  compress_version: 1.20.5
   otel_version: 1.48.0
   grpc_version: 1.85.1
   gojose_version: 4.1.9
@@ -99,7 +106,9 @@ pipeline:
         go.opentelemetry.io/otel/metric@v${{vars.otel_version}} \
         go.opentelemetry.io/otel/trace@v${{vars.otel_version}} \
         github.com/go-jose/go-jose/v4@v${{vars.gojose_version}} \
-        github.com/andybalholm/brotli@v${{vars.brotli_version}}
+        github.com/andybalholm/brotli@v${{vars.brotli_version}} \
+        github.com/gofiber/fiber/v2@v${{vars.fiber_version}} \
+        github.com/klauspost/compress@v${{vars.compress_version}}
       go build -trimpath -buildvcs=false -o gatus .
       install -Dm755 gatus "${{targets.destdir}}/usr/bin/gatus"
       # Upstream's scratch image bakes the repo-root config.yaml as the live
@@ -127,7 +136,9 @@ pipeline:
            "go.opentelemetry.io/otel/trace v${{vars.otel_version}}" \
            "google.golang.org/grpc v${{vars.grpc_version}}" \
            "github.com/go-jose/go-jose/v4 v${{vars.gojose_version}}" \
-           "github.com/andybalholm/brotli v${{vars.brotli_version}}"; do
+           "github.com/andybalholm/brotli v${{vars.brotli_version}}" \
+           "github.com/gofiber/fiber/v2 v${{vars.fiber_version}}" \
+           "github.com/klauspost/compress v${{vars.compress_version}}"; do
          set -- $spec
          ver=$(go version -m "${{targets.destdir}}/usr/bin/gatus" \
            | awk -F'\t' -v m="$1" '$3==m{print $4; exit}')
