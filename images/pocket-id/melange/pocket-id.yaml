@@ -4,7 +4,7 @@
 # backend/frontend/dist, which the Go binary embeds
 # (backend/frontend/frontend_included.go: //go:embed all:dist/*), then
 # CGO_ENABLED=0 go build with -trimpath, -w -s, -buildid=<version> and the
-# -X internal/common.Version stamp (see .goreleaser.yaml). Upstream ships that
+# -X internal/version.Current stamp (see .goreleaser.yaml). Upstream ships that
 # static binary on distroless/static (docker/Dockerfile-distroless,
 # ghcr.io/pocket-id/pocket-id:v<X>-distroless); here that base is the apko
 # config (busybox + ca-certificates on Wolfi).
@@ -18,7 +18,7 @@
 package:
   name: pocket-id
   version: 3.0.0
-  epoch: 102  # 3.0.0 dropped go-jose/v4; obsolete override + assert removed
+  epoch: 103  # 3.0.0: go-jose dropped; version stamp moved to version.Current
   description: "Pocket ID passkey OIDC provider built from upstream source"
   copyright:
     - license: BSD-2-Clause
@@ -88,7 +88,7 @@ pipeline:
       export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.27/bin"
       go build -trimpath -buildvcs=false \
         -ldflags "-w -s -buildid=${{package.version}} \
-          -X github.com/pocket-id/pocket-id/backend/internal/common.Version=${{package.version}}" \
+          -X github.com/pocket-id/pocket-id/backend/internal/version.Current=${{package.version}}" \
         -o pocket-id .
       install -D -m 0755 pocket-id "${{targets.destdir}}/usr/bin/pocket-id"
   - runs: |
