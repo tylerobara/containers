@@ -14,7 +14,7 @@
 package:
   name: cilium-operator-generic
   version: 1.20.5
-  epoch: 103
+  epoch: 104  # x/net 0.64.0 floor (GO-2026-7051)
   description: "Cilium operator (generic IPAM variant), built from upstream source"
   copyright:
     - license: Apache-2.0
@@ -36,6 +36,9 @@ vars:
   compress_version: "1.20.2"
   gopacket_version: "1.7.2"
   otel_trace_version: "1.47.0"
+  # GO-2026-7051 (IDNA CPU exhaustion in net/http) fixed in x/net 0.64.0.
+  # 1.20.5 vendors 0.62.0; swap below keeps x/sys/x/text/xterm unchanged.
+  xnet_version: "0.64.0"
 
 environment:
   contents:
@@ -132,6 +135,7 @@ pipeline:
       # require is exercised by test code only — the vendored build compiles
       # against the vendored otel 1.45.0 (replay-confirmed).
       swap go.opentelemetry.io/otel/trace v1.45.0 "v${{vars.otel_trace_version}}" 1.26.0
+      swap golang.org/x/net v0.62.0 "v${{vars.xnet_version}}" 1.26.0
 
   - working-directory: /home/build/cilium-${{package.version}}
     runs: |
@@ -162,7 +166,8 @@ pipeline:
         || { echo "go-jose/v4 is '$gjver' in the binary, want v${{vars.gojose_version}}"; exit 1; }
       for spec in "github.com/klauspost/compress:v${{vars.compress_version}}" \
                   "github.com/gopacket/gopacket:v${{vars.gopacket_version}}" \
-                  "go.opentelemetry.io/otel/trace:v${{vars.otel_trace_version}}"; do
+                  "go.opentelemetry.io/otel/trace:v${{vars.otel_trace_version}}" \
+                  "golang.org/x/net:v${{vars.xnet_version}}"; do
         mod=${spec%:*}; want=${spec##*:}
         got=$(go version -m "${{targets.destdir}}/usr/bin/cilium-operator-generic" \
           | awk -F'\t' -v m="$mod" '$3==m{print $4; exit}')
