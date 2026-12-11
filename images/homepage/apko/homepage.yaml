@@ -6,7 +6,7 @@
 # (github.com/gethomepage/homepage/blob/v2.6.0/Dockerfile): node server.js on
 # :3000, config at /app/config, su-exec PUID/PGID drop, iputils for the ping
 # widget. Differences from upstream, on purpose:
-#   - nodejs-24 from Wolfi (upstream node:22-alpine; Wolfi streams are 24+26)
+#   - nodejs-26 from Wolfi (upstream node:22-alpine; Wolfi streams are 24+26)
 #   - default user is nonroot 65532 "homepage" (upstream defaults to root and
 #     drops via PUID/PGID; both modes work here — the entrypoint keeps that
 #     contract for root runs)
@@ -37,9 +37,9 @@ contents:
     # out to the system ping
     - iputils
     # runtime matching the melange build env (../melange/homepage.yaml pins
-    # nodejs-24); explicit stream instead of the nodejs virtual so a Wolfi
+    # nodejs-26); explicit stream instead of the nodejs virtual so a Wolfi
     # stream rollover cannot silently change the runtime major
-    - nodejs-24
+    - nodejs-26
     # Built by melange; supplied via --repository-append at build time.
     - homepage
 

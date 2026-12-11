@@ -19,9 +19,9 @@ docker run --rm --entrypoint /bin/sh "$IMAGE" -c '
   && test -f /app/src/skeleton/settings.yaml' \
   || fail "/app tree incomplete (server.js / .next/static / public / src/skeleton)"
 
-echo "Testing node v24 runtime + server.js parses..."
-docker run --rm --entrypoint /usr/bin/node "$IMAGE" --version | grep -q '^v24\.' \
-  || fail "node is not a v24 runtime"
+echo "Testing node v26 runtime + server.js parses..."
+docker run --rm --entrypoint /usr/bin/node "$IMAGE" --version | grep -q '^v26\.' \
+  || fail "node is not a v26 runtime"
 docker run --rm --entrypoint /usr/bin/node "$IMAGE" --check /app/server.js \
   || fail "server.js does not parse"
 
