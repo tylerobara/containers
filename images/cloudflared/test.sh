@@ -26,7 +26,7 @@ for p in /bin/sh /bin/bash /usr/bin/apk; do
     && fail "$p present in prod image" || true
 done
 
-echo "Testing version anchor: installed apk is exactly ${VERSION}-r100..."
+echo "Testing version anchor: installed apk is exactly ${VERSION}-r101..."
 # Wolfi DOES ship a cloudflared package, so this check is load-bearing: if the
 # epoch-100/provider-priority ever loses resolution, the installed pkgver reads
 # as Wolfi's 2026.x.y-rN here (the workflow's lock guard asserts the same
@@ -39,8 +39,8 @@ db=$(docker export "$cid" | tar -xO usr/lib/apk/db/installed lib/apk/db/installe
 docker rm "$cid" >/dev/null
 echo "$db" | grep -q '^P:cloudflared$' \
   || fail "cloudflared apk not installed"
-[ "$(echo "$db" | grep -A1 '^P:cloudflared$' | tail -1)" = "V:${VERSION}-r100" ] \
-  || fail "installed apk is not exactly cloudflared ${VERSION}-r100"
+[ "$(echo "$db" | grep -A1 '^P:cloudflared$' | tail -1)" = "V:${VERSION}-r101" ] \
+  || fail "installed apk is not exactly cloudflared ${VERSION}-r101"
 
 echo "Testing --version prints exactly ${VERSION} (the ldflag stamp, no DEV/unknown)..."
 # Upstream stamps main.Version/main.BuildTime via ldflags; without the stamp
