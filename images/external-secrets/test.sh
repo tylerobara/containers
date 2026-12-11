@@ -21,7 +21,7 @@ for p in /bin/sh /bin/bash /usr/bin/apk; do
     && fail "$p present in prod image" || true
 done
 
-echo "Testing version anchor: installed apk is exactly ${VERSION}-r100..."
+echo "Testing version anchor: installed apk is exactly ${VERSION}-r101..."
 # Upstream stamps NOTHING into the binary (the Makefile passes no ldflags, the
 # cobra root sets no Version, so --version is an unknown flag — the flux
 # family's documented situation). The binary's own --help/--version CANNOT
@@ -38,8 +38,8 @@ db=$(docker export "$cid" | tar -xO usr/lib/apk/db/installed lib/apk/db/installe
 docker rm "$cid" >/dev/null
 echo "$db" | grep -q '^P:external-secrets$' \
   || fail "external-secrets apk not installed"
-[ "$(echo "$db" | grep -A1 '^P:external-secrets$' | tail -1)" = "V:${VERSION}-r100" ] \
-  || fail "installed apk is not exactly external-secrets ${VERSION}-r100"
+[ "$(echo "$db" | grep -A1 '^P:external-secrets$' | tail -1)" = "V:${VERSION}-r101" ] \
+  || fail "installed apk is not exactly external-secrets ${VERSION}-r101"
 
 echo "Testing controller reaches its in-cluster config step..."
 # The controller tries the kube-apiserver on plain startup and dies without
