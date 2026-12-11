@@ -23,7 +23,7 @@
 package:
   name: cilium
   version: 1.20.5
-  epoch: 102
+  epoch: 103  # x/net 0.64.0 floor (GO-2026-7051)
   description: "Cilium CNI (cilium-agent + tooling), built from upstream source"
   copyright:
     - license: Apache-2.0
@@ -43,6 +43,9 @@ vars:
   compress_version: "1.20.2"
   gopacket_version: "1.7.2"
   otel_trace_version: "1.47.0"
+  # GO-2026-7051 (IDNA CPU exhaustion in net/http) fixed in x/net 0.64.0.
+  # 1.20.5 vendors 0.62.0; swap below keeps x/sys/x/text/xterm unchanged.
+  xnet_version: "0.64.0"
 
 environment:
   contents:
@@ -117,6 +120,7 @@ pipeline:
       # require is exercised by test code only — the vendored build compiles
       # against the vendored otel 1.45.0 (replay-confirmed).
       swap go.opentelemetry.io/otel/trace v1.45.0 "v${{vars.otel_trace_version}}" 1.26.0
+      swap golang.org/x/net v0.62.0 "v${{vars.xnet_version}}" 1.26.0
 
   - working-directory: /home/build/cilium-${{package.version}}
     runs: |
@@ -177,7 +181,8 @@ pipeline:
       # the vendored floors didn't land in the agent binary.
       export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.26/bin"
       for spec in "github.com/klauspost/compress:v${{vars.compress_version}}" \
-                  "github.com/gopacket/gopacket:v${{vars.gopacket_version}}"; do
+                  "github.com/gopacket/gopacket:v${{vars.gopacket_version}}" \
+                  "golang.org/x/net:v${{vars.xnet_version}}"; do
         mod=${spec%:*}; want=${spec##*:}
         got=$(go version -m "$D/usr/bin/cilium-agent" \
           | awk -F'\t' -v m="$mod" '$3==m{print $4; exit}')
