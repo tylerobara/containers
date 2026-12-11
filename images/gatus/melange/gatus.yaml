@@ -55,7 +55,7 @@ vars:
   xcrypto_version: 0.57.0 # bot:skip — ≥0.58 deletes x/crypto/openpgp, go-github/v48 needs it (see above)
   brotli_version: 1.3.0
   otel_version: 1.48.0
-  grpc_version: 1.85.1
+  grpc_version: 1.86.0
   gojose_version: 4.1.9
 
 environment:
