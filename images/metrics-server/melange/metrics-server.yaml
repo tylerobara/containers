@@ -37,7 +37,7 @@ vars:
   # Low). go get only raises requirements (MVS never downgrades), so once
   # upstream ships >= these the bump is a no-op — retire the pin then.
   xnet_version: 0.65.0
-  grpc_version: 1.85.1
+  grpc_version: 1.86.0
   otel_version: 1.48.0
 
 environment:
