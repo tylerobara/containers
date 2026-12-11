@@ -290,7 +290,7 @@ jobs:
             --arg signed_by traefik.yml \
             --slurpfile scan scans/${{ matrix.scan_name }} \
             '{image: $image,
-              major: (if $majorstr == "null" then null else $majorstr end),
+              major: (if $majorstr == "null" or $majorstr == "" then null else $majorstr end),
               version: $version,
               tags: ($tags | split(" ")), digest: $digest, built: $built, built_with: $built_with,
               signed: $signed, signed_by: $signed_by,

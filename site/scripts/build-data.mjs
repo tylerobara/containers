@@ -355,6 +355,9 @@ async function main() {
   for (const entry of entries) {
     const repo = `${ctx.registry}/${ctx.repository}/${entry.name}`;
     const builds = index.filter((b) => b && b.image === repo);
+    // A workflow that interpolates a YAML null through ${{ }} emits "" not
+    // null; normalize so the major-less selector below still matches it.
+    builds.forEach((b) => { if (b.major === "") b.major = null; });
     builds.forEach((b) => matched.add(b));
     // -fips suffix tags ride along as a companion entry keyed major:"fips"
     // (traefik.yml's fips matrix leg) — a second tag set on the same page,
