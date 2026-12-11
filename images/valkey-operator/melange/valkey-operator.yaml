@@ -12,7 +12,7 @@
 package:
   name: valkey-operator
   version: 0.10.0
-  epoch: 101
+  epoch: 102  # x/net 0.65.0 floor (GO-2026-7051)
   description: "Valkey Kubernetes operator built from upstream source"
   copyright:
     - license: Apache-2.0
@@ -74,7 +74,7 @@ pipeline:
           go get "$1@v$2"
         fi
       }
-      bump_floor golang.org/x/net 0.60.0
+      bump_floor golang.org/x/net 0.65.0
       bump_floor google.golang.org/grpc 1.83.2
       bump_floor go.opentelemetry.io/otel/exporters/otlp/otlptrace 1.47.0
       bump_floor go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc 1.47.0
@@ -116,7 +116,7 @@ pipeline:
         [ -n "$v" ] && [ "$(printf '%s\nv%s\n' "$v" "$2" | sort -V | head -1)" = "v$2" ] \
           || { echo "$1 is '${v:-absent}' in the binary, want >= v$2"; exit 1; }
       }
-      assert_min golang.org/x/net 0.60.0
+      assert_min golang.org/x/net 0.65.0
       assert_min google.golang.org/grpc 1.83.2
       assert_min go.opentelemetry.io/otel/exporters/otlp/otlptrace 1.47.0
       assert_min go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc 1.47.0
