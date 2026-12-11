@@ -21,7 +21,7 @@
 package:
   name: traefik
   version: 3.8.2
-  epoch: 103
+  epoch: 104  # 3.8.2 codename + knative/networking pin refresh
   description: "Traefik reverse proxy built from upstream source"
   copyright:
     - license: MIT
@@ -56,12 +56,12 @@ vars:
   # GHSA above; bump again once upstream moves the otel contrib family.
   otelsdklog_version: 1.47.0  # bot:skip
   knative_pkg_version: 0.0.0-20260531000007-52dbd5ece63f
-  # Select knative.dev/networking explicitly (v3.7.17 go.mod's own pin): the
-  # pkg raise re-resolves the module graph, and `go get` prunes networking
-  # (the knative provider's imports) unless something pins it.
-  knative_networking_version: 0.0.0-20251217020127-11890a5dabea
+  # Select knative.dev/networking explicitly: the pkg raise re-resolves the
+  # module graph, and `go get` prunes networking (the knative provider's
+  # imports) unless something pins it. 3.8.2's go.mod moved to this pseudo.
+  knative_networking_version: 0.0.0-20261102012212-6bc1029107dc
   # Release codename stamped by upstream's release CI (release.yaml).
-  codename: langres
+  codename: salers
 
 environment:
   contents:
@@ -113,6 +113,7 @@ pipeline:
       out=$("${{targets.destdir}}/usr/bin/traefik" version)
       echo "$out"
       echo "$out" | grep -q "v${{package.version}}"
+      echo "$out" | grep -q "Codename:.*${{vars.codename}}"
       # grype reads Go deps from the embedded build info — assert the
       # bumped pin actually landed in the binary.
       export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.27/bin"
