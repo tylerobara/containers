@@ -15,7 +15,7 @@
 package:
   name: source-controller
   version: 1.10.3
-  epoch: 101
+  epoch: 102  # x/net 0.65.0 floor (GO-2026-7051)
   description: "Flux source-controller built from upstream source"
   copyright:
     - license: Apache-2.0
@@ -27,6 +27,9 @@ vars:
   sha256: ff00a092aaf65c6642044d32711056c2692014d60a2dbb865a1ad0ed4061a1b8
   # Flag unique to this controller among the flux four; the verify step
   # greps it out of the flag dump to prove the right main package was built.
+  # GO-2026-7051 (IDNA CPU exhaustion in net/http) is fixed in x/net
+  # 0.64.0; 0.65.0 is the current patched floor the rest of the fleet uses.
+  xnet_version: 0.65.0
   ident_flag: helm-index-max-size
   # Transitive-dep floors the upstream lock does not carry yet, applied with
   # `go get` before the build and asserted from the embedded build info
@@ -80,6 +83,7 @@ pipeline:
       # module, pure version lift — verified to resolve and compile against
       # the 1.10.1 tarball with go 1.27).
       go get github.com/klauspost/compress@v${{vars.klauspost_compress_version}}
+      go get golang.org/x/net@v${{vars.xnet_version}}
       go build -trimpath -a -o source-controller .
       install -D -m 0755 source-controller \
         "${{targets.destdir}}/usr/bin/source-controller"
@@ -102,6 +106,10 @@ pipeline:
       export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.27/bin"
       go version -m "${{targets.destdir}}/usr/bin/source-controller" \
         | awk -F'\t' '$3=="github.com/fluxcd/source-controller"{f=1} END{exit !f}'
+      # the x/net floor must land in the shipped binary's build info
+      go version -m "${{targets.destdir}}/usr/bin/source-controller" \
+        | awk -F'\t' -v want="v${{vars.xnet_version}}" \
+            '$3=="golang.org/x/net"{got=$4} END{exit (got == want ? 0 : 1)}'
       # the floor must actually be in the shipped binary (a pin that
       # silently drops from the graph would re-introduce the finding)
       go version -m "${{targets.destdir}}/usr/bin/source-controller" \
