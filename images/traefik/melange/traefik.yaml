@@ -21,7 +21,7 @@
 package:
   name: traefik
   version: 3.8.2
-  epoch: 104  # 3.8.2 codename + knative/networking pin refresh
+  epoch: 105  # 3.8.2 codename + knative pkg/networking pins in lockstep
   description: "Traefik reverse proxy built from upstream source"
   copyright:
     - license: MIT
@@ -55,7 +55,9 @@ vars:
   # (missing go.sum entry for otel/log/global). 1.47.0 already covers the
   # GHSA above; bump again once upstream moves the otel contrib family.
   otelsdklog_version: 1.47.0  # bot:skip
-  knative_pkg_version: 0.0.0-20260531000007-52dbd5ece63f
+  # lockstep with 3.8.2's networking pin (which requires the 2026-10-26
+  # pkg snapshot at minimum); this is upstream's own go.mod version.
+  knative_pkg_version: 0.0.0-20261102011501-7b6dcbbe4ea4
   # Select knative.dev/networking explicitly: the pkg raise re-resolves the
   # module graph, and `go get` prunes networking (the knative provider's
   # imports) unless something pins it. 3.8.2's go.mod moved to this pseudo.
