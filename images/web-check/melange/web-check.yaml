@@ -20,7 +20,7 @@
 package:
   name: web-check
   version: 2.4.7
-  epoch: 103
+  epoch: 104  # nodejs-26: 16 nodejs-24 CVEs fixed in v24.24.0/v26.15.0
   description: "Web-Check — all-in-one OSINT tool for analysing any website"
   copyright:
     - license: MIT
@@ -44,7 +44,7 @@ environment:
       - busybox
       - ca-certificates-bundle
       - curl
-      - nodejs-24
+      - nodejs-26
       # yarn 1.22 stream == upstream's packageManager pin (yarn@1.22.22)
       - yarn
       - npm-12
