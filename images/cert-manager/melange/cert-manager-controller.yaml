@@ -13,7 +13,7 @@
 package:
   name: cert-manager-controller
   version: 1.21.3
-  epoch: 103
+  epoch: 104  # go-openapi/swag/yamlutils 0.27.1 floor (GHSA-hwp8-w8pv-xq8f)
   description: "cert-manager controller built from upstream source"
   copyright:
     - license: Apache-2.0
@@ -39,6 +39,10 @@ vars:
   xnet_version: 0.65.0
   otel_version: 1.48.0
   gojose_version: 4.1.9
+  # GHSA-hwp8-w8pv-xq8f (High, billion-laughs DoS in yamlutils.YAMLToJSON)
+  # fixed in go-openapi/swag/yamlutils 0.27.1; 0.27.1 also drags the swag
+  # family (conv/jsonutils/typeutils/pools) up via MVS.
+  yamlutils_version: 0.27.1
 
 environment:
   contents:
@@ -81,7 +85,8 @@ pipeline:
         go.opentelemetry.io/otel/sdk@v${{vars.otel_version}} \
         go.opentelemetry.io/otel/trace@v${{vars.otel_version}} \
         go.opentelemetry.io/otel/exporters/otlp/otlptrace@v${{vars.otel_version}} \
-        go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v${{vars.otel_version}}
+        go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc@v${{vars.otel_version}} \
+        github.com/go-openapi/swag/yamlutils@v${{vars.yamlutils_version}}
       # -mod=mod: otel 1.47 links new modules (otel/log, and via the k8s
       # chain go-openapi swag/pools) that upstream go.sum never listed; the
       # go-get selections alone leave those go.sum entries missing and the
@@ -111,7 +116,8 @@ pipeline:
           "go.opentelemetry.io/otel/sdk v${{vars.otel_version}}" \
           "go.opentelemetry.io/otel/trace v${{vars.otel_version}}" \
           "go.opentelemetry.io/otel/exporters/otlp/otlptrace v${{vars.otel_version}}" \
-          "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v${{vars.otel_version}}"; do
+          "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v${{vars.otel_version}}" \
+          "github.com/go-openapi/swag/yamlutils v${{vars.yamlutils_version}}"; do
         set -- $spec
         ver=$(go version -m "${{targets.destdir}}/usr/bin/cert-manager-controller" \
           | awk -F'\t' -v m="$1" '$3==m{print $4; exit}')
