@@ -1,0 +1,30 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: ClusterImageCatalog
+metadata:
+  name: cnpg-postgres-wolfi
+  labels:
+    images.cnpg.io/family: postgresql
+    images.cnpg.io/type: minimal
+    images.cnpg.io/os: wolfi
+    images.cnpg.io/date: "20261212"
+    images.cnpg.io/publisher: tylerobara.github.io
+spec:
+  images:
+  - major: 15
+    image: ghcr.io/tylerobara/containers/cnpg-postgres:15.20@sha256:8a457a2cda82bcdc6fe6e94d86099b8c9c102b252a98879ceba4fb8817e27886
+  - major: 15
+    image: ghcr.io/tylerobara/containers/bitnami-postgres:15.20@sha256:a808427c7ca9e97eac03c3e759a8bed6fc32c98a98e792c13dfe84382801c6b6
+  - major: 16
+    image: ghcr.io/tylerobara/containers/cnpg-postgres:16.16@sha256:01de11e0c72674c0584ab9093f08be34e11d2a2cb5655be5df4abe04742c6e5e
+  - major: 16
+    image: ghcr.io/tylerobara/containers/bitnami-postgres:16.16@sha256:bccfe68391a4e8fb77c22d9461d985a9e54c189230ee99ff8df0f4917bfcec0d
+  - major: 17
+    image: ghcr.io/tylerobara/containers/cnpg-postgres:17.12@sha256:1259cccec8e8d8f57d9283a71bf7a0a407564f5730a52ae8085563e9c5ec1e64
+  - major: 17
+    image: ghcr.io/tylerobara/containers/bitnami-postgres:17.12@sha256:5c21d3b80b62d89debf756df037a76c00a410b6f757b11b2c032cb269c7bfbec
+  - major: 18
+    image: ghcr.io/tylerobara/containers/cnpg-postgres:18.7@sha256:7c0692a505ee74f7c9f21af91c946d5822163d8b78a09cd57dec6b11d62e0661
+  - major: 18
+    image: ghcr.io/tylerobara/containers/bitnami-postgres:18.7@sha256:bddd30441b717735094d1f45e47aec9a813c02f63cadce76b3f75300033bf9be
+  - major: 19
+    image: ghcr.io/tylerobara/containers/cnpg-postgres:19.0@sha256:4739f5530e215a173c4fc7d67b2c48994f331ab9a8348e85ee0aab80aaaa0263
