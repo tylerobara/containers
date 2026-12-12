@@ -33,6 +33,10 @@ vars:
   # ships >= these the bumps are no-ops — retire them then.
   xnet_version: 0.65.0
   otel_version: 1.48.0
+  # GHSA-hwp8-w8pv-xq8f (High, billion-laughs DoS in yamlutils.YAMLToJSON)
+  # fixed in go-openapi/swag/yamlutils 0.27.1; 0.27.1 also drags the swag
+  # family (conv/jsonutils/typeutils/pools) up via MVS.
+  yamlutils_version: 0.27.1
 
 environment:
   contents:
@@ -70,7 +74,8 @@ pipeline:
       # downgrades, so this is a no-op once upstream ships >= that version.
       # (GOFLAGS=-trimpath stays on `go build` only — `go get` rejects it.)
       go get golang.org/x/net@v${{vars.xnet_version}} \
-        go.opentelemetry.io/otel/trace@v${{vars.otel_version}}
+        go.opentelemetry.io/otel/trace@v${{vars.otel_version}} \
+        github.com/go-openapi/swag/yamlutils@v${{vars.yamlutils_version}}
       GOFLAGS=-trimpath go build -buildvcs=false \
         -ldflags "-w -s \
           -X github.com/cert-manager/cert-manager/pkg/util.AppVersion=v${{package.version}} \
@@ -98,3 +103,7 @@ pipeline:
         | awk -F'\t' '$3=="go.opentelemetry.io/otel/trace"{print $4; exit}')
       [ "$(printf '%s\n%s\n' "$ot" "v${{vars.otel_version}}" | sort -V | head -1)" = "v${{vars.otel_version}}" ] \
         || { echo "embedded go.opentelemetry.io/otel/trace is '$ot', want >= v${{vars.otel_version}}"; exit 1; }
+      yu=$(go version -m "${{targets.destdir}}/usr/bin/cert-manager-cainjector" \
+        | awk -F'\t' '$3=="github.com/go-openapi/swag/yamlutils"{print $4; exit}')
+      [ "$(printf '%s\n%s\n' "$yu" "v${{vars.yamlutils_version}}" | sort -V | head -1)" = "v${{vars.yamlutils_version}}" ] \
+        || { echo "embedded go-openapi/swag/yamlutils is '$yu', want >= v${{vars.yamlutils_version}}"; exit 1; }
