@@ -20,9 +20,9 @@ docker run --rm --entrypoint /bin/sh "$IMAGE" -c '
   && test -d /app/node_modules' \
   || fail "/app tree incomplete (or yarn.lock shipped — lockfile cataloger risk)"
 
-echo "Testing node v24 runtime + ESM sources parse..."
-docker run --rm --entrypoint /usr/bin/node "$IMAGE" --version | grep -q '^v24\.' \
-  || fail "node is not a v24 runtime"
+echo "Testing node v26 runtime + ESM sources parse..."
+docker run --rm --entrypoint /usr/bin/node "$IMAGE" --version | grep -q '^v26\.' \
+  || fail "node is not a v26 runtime"
 docker run --rm --entrypoint /bin/sh "$IMAGE" -c \
   'node --input-type=module --check < /app/server.js \
    && node --input-type=module --check < /app/healthcheck.js' \

@@ -35,9 +35,12 @@ contents:
     # PID 1 reaping (entrypoint shebang; upstream's tini equivalent)
     - dumb-init
     # runtime matching the melange build env (../melange/web-check.yaml pins
-    # nodejs-26, inside upstream's engines window ^22.22.3 || ^24.16.0);
-    # explicit stream instead of the nodejs virtual so a Wolfi stream
-    # rollover cannot silently change the runtime major
+    # nodejs-26 — one major above upstream's engines window
+    # ^22.22.3 || ^24.16.0, but npm does not enforce engines here and the
+    # build + smoke tests pass; the 24 stream is unpatched against the
+    # current nodejs CVE batch); explicit stream instead of the nodejs
+    # virtual so a Wolfi stream rollover cannot silently change the runtime
+    # major
     - nodejs-26
     # Built by melange; supplied via --repository-append at build time.
     # Floating (no =pin), like homepage/valkey — Wolfi ships no web-check
