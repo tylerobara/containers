@@ -14,7 +14,7 @@
 
 package:
   name: pocket-id-operator
-  version: 1.0.0
+  version: 1.0.1
   epoch: 101
   description: "Pocket ID Kubernetes operator built from upstream source"
   copyright:
@@ -24,7 +24,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball
-  sha256: e93d6e74f5d92fc242f1acaa468106d4f836b80b64750a4fc7900cb46a1dddc9
+  sha256: 24c9014a309eefc4c0135ffcaf0475894c9563462fcca0f13cda0564bd7c9f14
 
 environment:
   contents:
