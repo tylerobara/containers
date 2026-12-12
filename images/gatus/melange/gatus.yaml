@@ -59,7 +59,7 @@ vars:
   # panic on two-block frames, fixed in 1.20.2 — fleet floor is 1.20.5).
   # Neither module's go.mod requires x/net/x/crypto, so the coupled pair
   # below stays untouched.
-  fiber_version: 2.52.14
+  fiber_version: 2.52.16
   compress_version: 1.20.5
   otel_version: 1.48.0
   grpc_version: 1.86.0
