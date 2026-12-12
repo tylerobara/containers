@@ -12,7 +12,7 @@
 package:
   name: grafana-image-renderer
   version: 5.12.14
-  epoch: 100
+  epoch: 101  # 5.12.14 go.mod requires go >= 1.27.5; go-1.26 cannot build it
   description: "Grafana image rendering service backed by headless Chromium"
   copyright:
     - license: Apache-2.0
@@ -33,8 +33,8 @@ environment:
       - busybox
       - ca-certificates-bundle
       - curl
-      # go.mod wants go 1.26.10; Wolfi go-1.26 is 1.26.10.
-      - go-1.26
+      # 5.12.14's go.mod requires go >= 1.27.5; Wolfi go-1.27 is 1.27.5-r0.
+      - go-1.27
 
 pipeline:
   - runs: |
@@ -67,7 +67,7 @@ pipeline:
         && [ "$(grep -c "modified = false" pkg/service/version.go)" = 1 ] \
         || { echo "version stamp patch did not apply as expected"; exit 1; }
       export CGO_ENABLED=0 GOTOOLCHAIN=local
-      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.26/bin"
+      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.27/bin"
       go build -buildvcs=false \
         -ldflags "-s -w -extldflags '-static'" \
         -o grafana-image-renderer .
