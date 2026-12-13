@@ -40,8 +40,8 @@ pocket-id)
     | grep -qx 'UPLOAD_PATH=/app/data/uploads' \
     || fail "UPLOAD_PATH not pinned into the /app/data volume (apko has no WORKDIR)"
   docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$IMAGE" \
-    | grep -qx 'DB_CONNECTION_STRING=/app/data/pocket-id.db' \
-    || fail "DB_CONNECTION_STRING not pinned into the /app/data volume (apko has no WORKDIR)"
+    | grep -qx 'DB_CONNECTION_STRING=/app/data' \
+    || fail "DB_CONNECTION_STRING not pinned to the /app/data folder (v3 wants the SQLite folder, not a .db file)"
 
   echo "Testing /app/data exists + is nonroot-writable (SQLite volume dir)..."
   docker run --rm --entrypoint /bin/sh "$IMAGE" -ec \

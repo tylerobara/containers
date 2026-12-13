@@ -55,16 +55,19 @@ Go, so no cgo anywhere):
 docker run --rm -p 127.0.0.1:1411:1411 \
   -e ENCRYPTION_KEY=<at-least-16-bytes> \
   -e APP_URL=http://localhost:1411 \
-  -e DB_CONNECTION_STRING=/app/data/pocket-id.db \
   -v $PWD/data:/app/data \
-  ghcr.io/tylerobara/containers/pocket-id:2.18.0
+  ghcr.io/tylerobara/containers/pocket-id:3.0.0
 ```
 
-The default SQLite path is CWD-relative (`data/pocket-id.db`), so either pass
-an absolute `DB_CONNECTION_STRING` (what the upstream chart and the
-pocket-id-operator both do — it mounts its PVC at `/app/data`) or run with
-`--workdir /app`. `/app/data` ships owned by 65532; a mounted volume needs
-`fsGroup: 65532` (or a chown) to be writable.
+The image already bakes `DB_CONNECTION_STRING=/app/data`. As of **v3 that is the
+*folder* holding the SQLite databases** (`pocket-id.db` plus the embedded Francis
+runtime's `francis.db`) — a value ending `.db`/`.sqlite`/`.sqlite3` is a hard
+config error that exits the server before it listens, so do not point it at a
+database file. Upstream's default is CWD-relative (`data`), so the absolute pin
+is what lets a read-only rootfs boot (what the upstream chart and the
+pocket-id-operator both do — it mounts its PVC at `/app/data`). `/app/data`
+ships owned by 65532; a mounted volume needs `fsGroup: 65532` (or a chown) to be
+writable.
 
 ### Deliberate differences from upstream
 
