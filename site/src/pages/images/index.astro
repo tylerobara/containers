@@ -1,6 +1,6 @@
 ---
 import Layout from '../../components/Layout.astro';
-import ImageCard from '../../components/ImageCard.astro';
+import ImageTable from '../../components/ImageTable.astro';
 import { byCategory, categories, categoryHref, images, imageHref, href } from '../../lib/catalog';
 const grouped = byCategory();
 
@@ -43,9 +43,7 @@ const schema = [{
             <h2 class="section-title" style="font-size:1.15rem;margin-top:28px">
               <a href={categoryHref(c)}>{c}</a>
             </h2>
-            <div class="grid">
-              {grouped[c].map((img) => <ImageCard image={img} />)}
-            </div>
+            <ImageTable images={grouped[c]} />
           </div>
         ))}
       </div>
@@ -60,11 +58,11 @@ const schema = [{
   const search = document.getElementById('search') as HTMLInputElement;
   const facets = Array.from(document.querySelectorAll<HTMLElement>('#facets .facet'));
   const groups = Array.from(document.querySelectorAll<HTMLElement>('.cat-group'));
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('.card'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.img-row'));
   const noresults = document.getElementById('noresults') as HTMLElement;
   let activeCat = 'all';
 
-  // Every whitespace-separated token must appear somewhere in the card's
+  // Every whitespace-separated token must appear somewhere in the row's
   // name/summary/version/tags, so "postgres 17" or "cert webhook" both work.
   function apply() {
     const toks = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -77,7 +75,7 @@ const schema = [{
       if (show) visible++;
     }
     for (const g of groups) {
-      const anyVisible = Array.from(g.querySelectorAll<HTMLElement>('.card')).some((c) => c.style.display !== 'none');
+      const anyVisible = Array.from(g.querySelectorAll<HTMLElement>('.img-row')).some((c) => c.style.display !== 'none');
       g.style.display = anyVisible ? '' : 'none';
     }
     noresults.hidden = visible !== 0;

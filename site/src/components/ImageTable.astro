@@ -1,0 +1,58 @@
+---
+import type { ImageRecord } from '../lib/catalog';
+import { imageHref } from '../lib/catalog';
+export interface Props { images: ImageRecord[]; }
+const { images } = Astro.props;
+---
+<div class="table-wrap">
+  <table class="img-table">
+    <thead>
+      <tr><th>Image</th><th>Vulnerabilities</th><th>Size</th><th>Built</th></tr>
+    </thead>
+    <tbody>
+      {images.map((image) => {
+        const search = [image.name, image.slug, image.displayName, image.summary, image.category, image.version, ...image.tags]
+          .filter(Boolean).join(' ').toLowerCase();
+        const v = image.vulnerabilities;
+        const c = v ? v.counts : null;
+        // U folds in negligible (advisories without a CVSS severity), same
+        // grouping as SeverityBar.
+        const unscored = c ? (c.unknown ?? 0) + (c.negligible ?? 0) : 0;
+        const tip = c ? `${c.critical} critical · ${c.high} high · ${c.medium} medium · ${c.low} low · ${unscored} unscored` : '';
+        return (
+          <tr class="img-row" data-category={image.category} data-search={search}>
+            <td class="img-cell">
+              <div class="img-name-row">
+                <a class="img-name" href={imageHref(image.slug)}>{image.displayName}</a>
+                <span class="cat-chip">{image.category}</span>
+              </div>
+              <p class="img-desc">{image.summary}</p>
+              <div class="img-ref">
+                <code>{image.repo}</code>
+                {image.version && <code class="img-version">{image.version}</code>}
+                {image.signed && <span class="signed-mark" title="cosign keyless signature on the manifest digest">✓ signed</span>}
+              </div>
+            </td>
+            <td>
+              {!v ? (
+                <span class="small muted">—</span>
+              ) : v.total === 0 ? (
+                <span class="pill clean">None</span>
+              ) : (
+                <span class="sev-pills" title={tip}>
+                  {c!.critical > 0 && <span class="pill critical">C {c!.critical}</span>}
+                  {c!.high > 0 && <span class="pill high">H {c!.high}</span>}
+                  {c!.medium > 0 && <span class="pill medium">M {c!.medium}</span>}
+                  {c!.low > 0 && <span class="pill low">L {c!.low}</span>}
+                  {unscored > 0 && <span class="pill neutral">U {unscored}</span>}
+                </span>
+              )}
+            </td>
+            <td class="num">{image.size?.human ?? '—'}</td>
+            <td class="muted">{image.updatedAgo ?? '—'}</td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>
