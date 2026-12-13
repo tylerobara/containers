@@ -41,16 +41,21 @@ environment:
   PATH: /usr/sbin:/sbin:/usr/bin:/bin
   # Upstream image ENV line (release.yml sets it in both Dockerfiles).
   APP_ENV: production
-  # Upstream's data paths are CWD-relative (defaultSqliteConnString
-  # "data/pocket-id.db", "data/uploads", "data/GeoLite2-City.mmdb", resolved
-  # against its WORKDIR /app); apko has no WORKDIR, so pin all three into the
-  # /app/data volume — the same dir the chart/operator mount (upstream env
-  # names: DB_CONNECTION_STRING, UPLOAD_PATH, GEOLITE_DB_PATH). Without the
-  # DB pin, a read-only rootfs kills the server at startup with
-  # "mkdir /data: read-only file system" (CWD is /, not /app).
-  DB_CONNECTION_STRING: /app/data/pocket-id.db
+  # Upstream v3 changed DB_CONNECTION_STRING from the database FILE to the
+  # FOLDER holding the SQLite databases (pocket-id.db plus the embedded
+  # Francis runtime's francis.db); a value ending .db/.sqlite/.sqlite3 is now
+  # a hard config error that exits the server before it listens. CACHE_PATH
+  # likewise defaults to the CWD-relative "cache", and bootstrap opens it with
+  # MkdirAll before anything listens — with apko's CWD=/ and a nonroot user
+  # that is an unwritable /cache, so it must be pinned too. The other data
+  # paths stay CWD-relative upstream (data/uploads, the GeoLite cache) and
+  # apko has no WORKDIR, so pin all of them into the /app/data volume — the
+  # same dir the chart/operator mount. Without the pins, a read-only rootfs
+  # kills the server at startup (CWD is /, not /app).
+  DB_CONNECTION_STRING: /app/data
   UPLOAD_PATH: /app/data/uploads
   GEOLITE_DB_PATH: /app/data/GeoLite2-City.mmdb
+  CACHE_PATH: /app/data/cache
 
 # No `cmd:` and no per-entrypoint args (apko has neither EXPOSE nor args): a
 # bare run starts the server, exactly like upstream's CMD ["/app/pocket-id"],

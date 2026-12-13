@@ -40,8 +40,11 @@ pocket-id)
     | grep -qx 'UPLOAD_PATH=/app/data/uploads' \
     || fail "UPLOAD_PATH not pinned into the /app/data volume (apko has no WORKDIR)"
   docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$IMAGE" \
-    | grep -qx 'DB_CONNECTION_STRING=/app/data/pocket-id.db' \
-    || fail "DB_CONNECTION_STRING not pinned into the /app/data volume (apko has no WORKDIR)"
+    | grep -qx 'DB_CONNECTION_STRING=/app/data' \
+    || fail "DB_CONNECTION_STRING not pinned to the /app/data folder (v3 wants the SQLite folder, not a .db file)"
+  docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$IMAGE" \
+    | grep -qx 'CACHE_PATH=/app/data/cache' \
+    || fail "CACHE_PATH not pinned out of the CWD-relative 'cache' default (unwritable /cache kills boot)"
 
   echo "Testing /app/data exists + is nonroot-writable (SQLite volume dir)..."
   docker run --rm --entrypoint /bin/sh "$IMAGE" -ec \
@@ -55,6 +58,11 @@ pocket-id)
   # stays in-container via the upstream healthcheck subcommand below. The
   # absolute UPLOAD_PATH/DB paths come from the baked image env, exactly as
   # the chart/operator deployments get them.
+  #
+  # -L is required: on a fresh install (no admin yet) v3 302-redirects "/" and
+  # "/login" to /signup/setup before serving the SPA shell, so a bare curl
+  # would only ever see the redirect body. Following it lands on the embedded
+  # index.html, which references the _app/immutable bundle.
   cid=$(docker run -d --rm -p 127.0.0.1::1411 \
     -e ENCRYPTION_KEY=test-encryption-key-0123456789abcdef \
     -e APP_URL=http://localhost:1411 \
@@ -65,7 +73,7 @@ pocket-id)
   trap "docker stop $cid >/dev/null 2>&1 || true" EXIT
   port=$(docker port "$cid" 1411/tcp | head -1 | awk -F: '{print $NF}')
   i=0
-  until curl -sf "http://127.0.0.1:${port}/" | grep -q "_app/immutable"; do
+  until curl -sfL "http://127.0.0.1:${port}/" | grep -q "_app/immutable"; do
     i=$((i + 1))
     if [ "$i" -gt 60 ]; then
       docker logs "$cid" 2>&1 | tail -30
