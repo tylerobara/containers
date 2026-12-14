@@ -90,7 +90,7 @@ pipeline:
       cp package.json yarn.lock /home/build/prod/
       (cd /home/build/prod \
         && npm pkg delete devDependencies \
-        && node -e "const f='package.json',p=require('./'+f);p.resolutions={...(p.resolutions||{}),qs:'6.16.1',zod:'4.6.6',ws:'^8.23.0','css-what':'8.1.0'};require('fs').writeFileSync(f,JSON.stringify(p,null,2)+'\n')" \
+        && node -e "const f='package.json',p=require('./'+f);p.resolutions={...(p.resolutions||{}),qs:'6.16.1',zod:'4.6.6',ws:'8.23.0','css-what':'8.1.0'};require('fs').writeFileSync(f,JSON.stringify(p,null,2)+'\n')" \
         && yarn install --network-timeout 100000 \
         && rm -rf node_modules/.cache)
 
@@ -145,8 +145,10 @@ pipeline:
       # basic-ftp comes via get-uri (proxy fetch path). Boot rehearsal on
       # 2.3.11-r101 proved /healthz ready:true + GUI 200 with all three gone.
       # qs/zod/ws/css-what are remediated above via yarn resolutions to
-      # patched releases (ws ^8.23.0, GHSA-37g9-w4hg-h9qr; css-what 8.1.0,
-      # GHSA-2xp8-p559-r942/-4x64-245j-54h4/-9j36-46c5-8qff). css-what 8 is
+      # patched releases. ws and css-what are pinned exact (the qs/zod
+      # convention): a ws range would float to 8.23.2 and test.sh's pin is
+      # exact. css-what 8.1.0 clears GHSA-2xp8-p559-r942/-4x64-245j-54h4/
+      # -9j36-46c5-8qff; ws 8.23.0 clears GHSA-37g9-w4hg-h9qr. css-what 8 is
       # ESM-only; its consumers here (css-select 5/6 CJS, svgo 4's cjs
       # fallback) load it through Node 26's require(esm) — the boot rehearsal
       # in test.sh exercises it.
