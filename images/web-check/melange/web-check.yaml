@@ -20,7 +20,7 @@
 package:
   name: web-check
   version: 2.4.7
-  epoch: 104  # nodejs-26: 16 nodejs-24 CVEs fixed in v24.24.0/v26.15.0
+  epoch: 105  # react-router 8.5.1 lock patch, ws/css-what resolutions, glob 7.2.3 prune
   description: "Web-Check — all-in-one OSINT tool for analysing any website"
   copyright:
     - license: MIT
@@ -71,6 +71,15 @@ pipeline:
       # Build stage of the upstream Dockerfile: full toolchain (astro check
       # runs typescript, @astrojs/check lives in deps upstream-side), frozen
       # lockfile, `yarn build` = astro check && astro build -> dist/.
+      #
+      # CVE remediation (GHSA-2rq8-3rm6-2w8f + GHSA-qhgm-jj2j-75wj, High):
+      # react-router is a direct dep AND astro bundles it into dist/client,
+      # so a prod-only resolution cannot reach the shipped bundle. Patch the
+      # lock entry in place (version/resolved/integrity straight from the
+      # registry; its two deps are identical across the patch) so the frozen
+      # build install AND the prod install below resolve 8.5.1. Fail loudly
+      # if the entry moves.
+      node -e "const fs=require('fs');const p='yarn.lock';const s=fs.readFileSync(p,'utf8');const re=/react-router@\^8\.5\.0:\n  version \"8\.5\.0\"\n  resolved \"[^\"]+\"\n  integrity [^\n]+\n/;if(!re.test(s)){console.error('react-router lock entry moved — refresh the CVE patch');process.exit(1)}fs.writeFileSync(p,s.replace(re,'react-router@^8.5.0:\n  version \"8.5.1\"\n  resolved \"https://registry.yarnpkg.com/react-router/-/react-router-8.5.1.tgz#930df69ce3444240a4a6285c29aeb89aa493814b\"\n  integrity sha512-5u1eQ46QjuXjNfEnLwzrnou1Bm5dquO3xjVYkkMYCudtkicD2AQHtx+fvXzPATtPJx8TW6DR1x1TDRqsfHyZBw==\n'))"
       yarn install --frozen-lockfile --network-timeout 100000
       rm -rf node_modules/.cache
       yarn build
@@ -81,7 +90,7 @@ pipeline:
       cp package.json yarn.lock /home/build/prod/
       (cd /home/build/prod \
         && npm pkg delete devDependencies \
-        && node -e "const f='package.json',p=require('./'+f);p.resolutions={...(p.resolutions||{}),qs:'6.16.1',zod:'4.6.6'};require('fs').writeFileSync(f,JSON.stringify(p,null,2)+'\n')" \
+        && node -e "const f='package.json',p=require('./'+f);p.resolutions={...(p.resolutions||{}),qs:'6.16.1',zod:'4.6.6',ws:'8.23.0','css-what':'8.1.0'};require('fs').writeFileSync(f,JSON.stringify(p,null,2)+'\n')" \
         && yarn install --network-timeout 100000 \
         && rm -rf node_modules/.cache)
 
@@ -135,7 +144,14 @@ pipeline:
       # PUPPETEER_SKIP_DOWNLOAD/NODE_CHROMIUM_SKIP_INSTALL kill switches);
       # basic-ftp comes via get-uri (proxy fetch path). Boot rehearsal on
       # 2.3.11-r101 proved /healthz ready:true + GUI 200 with all three gone.
-      # qs/zod are remediated above via yarn resolutions to patched releases.
+      # qs/zod/ws/css-what are remediated above via yarn resolutions to
+      # patched releases. ws and css-what are pinned exact (the qs/zod
+      # convention): a ws range would float to 8.23.2 and test.sh's pin is
+      # exact. css-what 8.1.0 clears GHSA-2xp8-p559-r942/-4x64-245j-54h4/
+      # -9j36-46c5-8qff; ws 8.23.0 clears GHSA-37g9-w4hg-h9qr. css-what 8 is
+      # ESM-only; its consumers here (css-select 5/6 CJS, svgo 4's cjs
+      # fallback) load it through Node 26's require(esm) — the boot rehearsal
+      # in test.sh exercises it.
       rm -rf "$D/app/node_modules/extract-zip" \
         "$D/app/node_modules/chromium/node_modules/extract-zip" \
         "$D/app/node_modules/basic-ftp"
@@ -147,7 +163,10 @@ pipeline:
       # glob@7.2.3 -> minimatch@3.1.5. Prune the flagged copies by exact
       # version (a version bump that moves them out of the advisory ranges
       # makes this a harmless no-op; the grype gate stays the real guard).
-      for pv in "rimraf 4.4.0" "rimraf 2.7.1" "glob 9.3.5" \
+      # glob@7.2.3 (GHSA-c6wh-w8c3-cv3g, flagged after r103) is the same
+      # chromium chain — r103 pruned its rimraf/minimatch parents but missed
+      # the glob copy itself, leaving it orphaned dead weight.
+      for pv in "rimraf 4.4.0" "rimraf 2.7.1" "glob 9.3.5" "glob 7.2.3" \
                 "minimatch 8.0.7" "minimatch 3.1.5"; do
         set -- $pv
         find "$D/app/node_modules" -type d -name "$1" | while read -r d; do

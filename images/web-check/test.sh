@@ -34,6 +34,19 @@ docker run --rm --entrypoint /bin/sh "$IMAGE" -c '
   && ! find /app/node_modules -maxdepth 3 \( -name chrome -o -name headless_shell \) 2>/dev/null | grep -q .' \
   || fail "dev toolchain or browser binary leaked into the prod tree"
 
+echo "Testing CVE remediation pins (react-router 8.5.1, ws 8.23.0, css-what 8.1.0, glob pruned)..."
+docker run --rm --entrypoint /bin/sh "$IMAGE" -c '
+  grep -q "\"version\": \"8.5.1\"" /app/node_modules/react-router/package.json \
+    || { echo "missing: react-router 8.5.1"; exit 1; }
+  grep -q "\"version\": \"8.23.0\"" /app/node_modules/ws/package.json \
+    || { echo "missing: ws 8.23.0"; exit 1; }
+  [ -z "$(find /app/node_modules -type d -name glob)" ] \
+    || { echo "missing: glob prune"; exit 1; }
+  for f in $(find /app/node_modules -path "*/css-what/package.json"); do
+    grep -q "\"version\": \"8.1.0\"" "$f" || { echo "missing: css-what 8.1.0 at $f"; exit 1; }
+  done' \
+  || fail "CVE remediation pins missing (see above)"
+
 echo "Testing default wiring: nonroot 65532, /entrypoint.sh, prod restraint..."
 uid=$(docker inspect --format '{{.Config.User}}' "$IMAGE")
 [ "$uid" = "65532" ] || fail "run-as is '$uid', expected '65532'"
