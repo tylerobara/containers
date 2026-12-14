@@ -11,7 +11,7 @@
 
 package:
   name: grafana-image-renderer
-  version: 5.12.14
+  version: 5.12.15
   epoch: 101  # 5.12.14 go.mod requires go >= 1.27.5; go-1.26 cannot build it
   description: "Grafana image rendering service backed by headless Chromium"
   copyright:
@@ -21,7 +21,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball
-  sha256: 092d5784de99018ec728a6dce17a85a61db7a32766c3be61ee76155bd28df04d
+  sha256: dd9262d2127021bab3f0dcc253296ea1b6f2b49e96c4e7e4240a32dede0f0c0a
 
 environment:
   contents:
