@@ -37,7 +37,7 @@ vars:
   # GHSA-hwp8-w8pv-xq8f (High, billion-laughs DoS in yamlutils.YAMLToJSON)
   # fixed in go-openapi/swag/yamlutils 0.27.1; 0.27.1 also drags the swag
   # family (conv/jsonutils/typeutils/pools) up via MVS.
-  yamlutils_version: 0.30.0
+  yamlutils_version: 0.30.1
 
 environment:
   contents:
