@@ -13,7 +13,7 @@
 
 package:
   name: dozzle
-  version: 11.6.2
+  version: 11.6.3
   epoch: 103  # x/net 0.65.0 floor (GO-2026-7051)
   description: "Dozzle container log UI built from upstream source"
   copyright:
@@ -23,7 +23,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball
-  sha256: d405c28b41a7c15fa7161f2cc11b44df434a527a329ae836a1e1ab8d8ca9d28e
+  sha256: 612228eba3792bcf4fcae7d4d3e22bdbb9d39030228d7f763cf787fd6efeadd6
 
 environment:
   contents:
