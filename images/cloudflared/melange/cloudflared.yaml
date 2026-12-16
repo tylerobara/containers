@@ -59,7 +59,7 @@ vars:
   # Upstream 2026.11.2 pins gobwas/ws v1.2.1 (GO-2026-6940: ws.ReadFrame
   # allocates the peer-declared payload length before reading any payload —
   # unauthenticated remote DoS; fixed in v1.5.0); raised the same way.
-  ws_version: 1.6.0
+  ws_version: 1.6.1
 
 environment:
   contents:
