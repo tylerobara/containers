@@ -37,7 +37,7 @@
 
 package:
   name: keycloak
-  version: 26.8.2
+  version: 26.8.3
   epoch: 102
   description: "Keycloak IAM/SSO server (upstream release distribution)"
   copyright:
@@ -47,7 +47,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release dist tarball (tag <version>, no v prefix)
-  sha256: dd124787283918bc597628887168333465ee2a811a389e0003569e52be7e487f
+  sha256: 93c1f35fe34d210332c54f16ce7feb6e01b4da456baa5d6700d18125b98e2641
   # Bundled vs patched jars (CVE remediations, see header): on an upstream
   # bump that changes a bundled jar, the guards in the swap step fail
   # loudly — re-verify whether the patch is still needed and re-pin both.
