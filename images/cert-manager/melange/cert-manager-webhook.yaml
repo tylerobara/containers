@@ -12,7 +12,7 @@
 
 package:
   name: cert-manager-webhook
-  version: 1.21.3
+  version: 1.22.0
   epoch: 103  # go-openapi/swag/yamlutils 0.27.1 floor (GHSA-hwp8-w8pv-xq8f)
   description: "cert-manager webhook built from upstream source"
   copyright:
@@ -22,10 +22,10 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball (shared by all three configs)
-  sha256: fa2ea8e1a014289f12d1b1c939afa4b119ee116f8a5990e4662d439e10378c3f
+  sha256: 172f647ad298795532e83ae8248495e4bfeef3ae4b164f5a10f27b5aa6ce4012
   # Commit behind the upstream tag; injected exactly like upstream's release
   # build so the startup banner (version/git_commit) matches it.
-  git_commit: ea04791b027b1ddd1884a02043ee8c9c097fc3ac
+  git_commit: 68099f5c694ceed3fdbee465cb768e4b4442b445
   # Upstream 1.21.2 pins vulnerable Go modules (grype Critical/High in
   # x/net <0.60.0; Low GHSA-8wmf-6v46-5gfg in otel <=1.44.0; Medium
   # GHSA-q7gw-24fr-5p69 in otel sdk/trace <1.47.0); we `go get` them up to
@@ -49,8 +49,8 @@ environment:
       - busybox
       - ca-certificates-bundle
       - curl
-      # go.mod wants go 1.26.0; Wolfi go-1.26 is 1.26.10.
-      - go-1.26
+      # go.mod wants go 1.27.4; Wolfi go-1.27 provides it.
+      - go-1.27
 
 pipeline:
   - runs: |
@@ -70,7 +70,7 @@ pipeline:
       # No vendor/ in the tarball, so modules resolve from the network
       # (same as the cilium loopback build).
       export CGO_ENABLED=0 GOTOOLCHAIN=local
-      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.26/bin"
+      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.27/bin"
       # Raise the vulnerable dep pins (see vars); no-ops once upstream
       # ships >= these. (GOFLAGS=-trimpath stays on `go build` only —
       # `go get` rejects it.)
@@ -103,7 +103,7 @@ pipeline:
       echo "$out" | grep -q "git_commit=\"${{vars.git_commit}}\""
       # grype reads Go deps from the embedded build info — assert every
       # bumped pin actually landed in the binary.
-      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.26/bin"
+      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.27/bin"
       for spec in \
           "golang.org/x/net v${{vars.xnet_version}}" \
           "go.opentelemetry.io/otel/sdk v${{vars.otel_version}}" \
