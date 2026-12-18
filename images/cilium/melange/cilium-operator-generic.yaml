@@ -13,7 +13,7 @@
 
 package:
   name: cilium-operator-generic
-  version: 1.20.5
+  version: 1.20.6
   epoch: 104  # x/net 0.64.0 floor (GO-2026-7051)
   description: "Cilium operator (generic IPAM variant), built from upstream source"
   copyright:
@@ -23,7 +23,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball (same tarball as cilium.yaml)
-  sha256: 2a299a5a5eeacc678812fcacc0165466324574b7989d2d1abc73f87f8921256e
+  sha256: 615b2a38bbbc512318933ee5d6d9b53d21542c64b980a87c28af7fd4d260590b
   # Vendored go-jose uplift — see the patch step below (GHSA-mgcc-cww5-fp2q
   # / CVE-2026-116587 JWK parse DoS; the operator links it via registry
   # auth, the agent binary doesn't — 0 findings there, so cilium.yaml is
