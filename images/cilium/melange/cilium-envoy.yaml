@@ -27,18 +27,18 @@ package:
       - glibc   # envoy is linked against glibc (libc/libm/ld-linux)
 
 vars:
-  upstream_tag: v1.39.6-1794557904-dee711ff0e84b106edd0abcdd71961af1b870359
+  upstream_tag: v1.39.6-1797429936-be3ad306cce229ce1db92133f22896ce20ebaae8
   # Multi-arch index digest of the quay.io/cilium/cilium-envoy image above.
-  digest: bdef13043ebaa7b9dcd8e3a86be41080bb5369e017cd759a12daf89e2b8fafe7
+  digest: 1e8c95f83ea8b4837790e8277d0cacf585e8dfca29bcb0807967bc1a2c6e8411
   # sha256 of the extracted /usr/bin/cilium-envoy, -starter, and the gcc
   # libatomic the binary links against (no Wolfi package ships it; upstream
   #'s ubuntu base carries it — libatomic1 in install-runtime-deps.sh) per arch.
-  sha256_amd64: 2d738902309dc2dd28753ee28a2c80d9dbdb99e2448ad0407bbdcff77cf885f2
-  sha256_starter_amd64: ebf97e60a561d2355c2b6c60e58711d9d879941ad934bdcd11c3a1a59c1f2244
-  sha256_libatomic_amd64: 9d8a34468e614a71a6427dbabb0ac24eb8cb1e324dc6aa3bf95eb6f59201f000
-  sha256_arm64: ffdd3ce2cfbe0811ae639c89e873ebb27950acab0a9bcec6df3f82176250d9b5
-  sha256_starter_arm64: 1e0baa446c1cdfba5e2c69fdd7e2efad67bb6b8258509f16c76045efc22ea3c6
-  sha256_libatomic_arm64: 2896f2608b49113496e6872c77cb591f51f4e646fec01e59f517a971199979fe
+  sha256_amd64: afe71df7d8aa0e2928c5624168672dbb7a22812121098d71d85c2aea38d146af
+  sha256_starter_amd64: 38d0ce763d10943a38c0c6f090c71b1e1bfbc53d93596756fa8545497fb69098
+  sha256_libatomic_amd64: 9bd2dc39e733d8c43d3175e5737b8c4cb14436955ebd2bc32478181aee101323
+  sha256_arm64: 6adea2dc1b0c57c4c0c7dd8e594a6a69a09a3e872870939a55f67602858434d7
+  sha256_starter_arm64: f7a56bb215016e9e9e57a0cc3834e8aea7054a45b6f8fb0e0d2b9bdf25f67c0e
+  sha256_libatomic_arm64: 624af9adba159d28a04ea01331ccd26f73971c536585d1ecedca3c16872c9903
 
 environment:
   contents:
