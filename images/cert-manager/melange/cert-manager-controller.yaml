@@ -54,8 +54,8 @@ environment:
       - busybox
       - ca-certificates-bundle
       - curl
-      # go.mod wants go 1.26.0; Wolfi go-1.26 is 1.26.10.
-      - go-1.26
+      # go.mod wants go 1.27.4; Wolfi go-1.27 provides it.
+      - go-1.27
 
 pipeline:
   - runs: |
@@ -75,7 +75,7 @@ pipeline:
       # No vendor/ in the tarball, so modules resolve from the network
       # (same as the cilium loopback build).
       export CGO_ENABLED=0 GOTOOLCHAIN=local
-      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.26/bin"
+      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.27/bin"
       # Raise the vulnerable dep pins (see vars); no-ops once upstream
       # ships >= these. (GOFLAGS=-trimpath stays on `go build` only —
       # `go get` rejects it.)
@@ -109,7 +109,7 @@ pipeline:
       echo "$out" | grep -q "git_commit=\"${{vars.git_commit}}\""
       # grype reads Go deps from the embedded build info — assert every
       # bumped pin actually landed in the binary.
-      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.26/bin"
+      export PATH="$PATH:/usr/lib/go/bin:/usr/lib/go-1.27/bin"
       for spec in \
           "golang.org/x/net v${{vars.xnet_version}}" \
           "github.com/go-jose/go-jose/v4 v${{vars.gojose_version}}" \
