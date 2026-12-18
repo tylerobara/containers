@@ -12,7 +12,7 @@
 
 package:
   name: cert-manager-cainjector
-  version: 1.21.3
+  version: 1.22.0
   epoch: 102
   description: "cert-manager cainjector built from upstream source"
   copyright:
@@ -22,10 +22,10 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball (shared by all three configs)
-  sha256: fa2ea8e1a014289f12d1b1c939afa4b119ee116f8a5990e4662d439e10378c3f
+  sha256: 172f647ad298795532e83ae8248495e4bfeef3ae4b164f5a10f27b5aa6ce4012
   # Commit behind the upstream tag; injected exactly like upstream's release
   # build so the startup banner (version/git_commit) matches it.
-  git_commit: ea04791b027b1ddd1884a02043ee8c9c097fc3ac
+  git_commit: 68099f5c694ceed3fdbee465cb768e4b4442b445
   # Upstream 1.21.2 pins vulnerable Go modules (grype Critical/High in
   # x/net <0.60.0; Medium GHSA-q7gw-24fr-5p69 in otel/trace <1.47.0,
   # pulled in via controller-runtime — only trace links, no sdk). go get
