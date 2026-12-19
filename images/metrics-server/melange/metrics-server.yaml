@@ -22,7 +22,7 @@
 
 package:
   name: metrics-server
-  version: 0.9.1
+  version: 0.9.2
   epoch: 100
   description: "Kubernetes metrics-server built from upstream source"
   copyright:
@@ -32,7 +32,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball
-  sha256: c4794210ff5903e5335b07315ae6e662b7568a33397b776f9c9f753b5a641569
+  sha256: bcd7491bcdca31e0519eef98f3b2b481f12e74080c260cb9b6aeefa71844a1a2
   # Upstream 0.9.1 pins modules with known advisories (grype Critical down to
   # Low). go get only raises requirements (MVS never downgrades), so once
   # upstream ships >= these the bump is a no-op — retire the pin then.
