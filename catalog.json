@@ -298,7 +298,7 @@
       "primary_package": "open-webui",
       "upstream_url": "https://github.com/open-webui/open-webui",
       "summary": "Open WebUI slim AI interface, built from upstream source.",
-      "description": "Open WebUI slim: Node 22 frontend, locked CPython 3.12 backend wheels and slim Pyodide assets, built by melange and assembled by apko on Wolfi. Nonroot 65532, /app layout, port 8080, writable data/static directories, and preserved Open WebUI license and branding files."
+      "description": "Open WebUI slim: Node 22 frontend, locked CPython 3.14 backend wheels and slim Pyodide assets, built by melange and assembled by apko on Wolfi. Nonroot 65532, /app layout, port 8080, writable data/static directories, and preserved Open WebUI license and branding files."
     },
     {
       "name": "gatus",

@@ -39,6 +39,9 @@ run --user 65532 --entrypoint /bin/sh "$IMAGE" -ec '
 run --user 65532 --entrypoint /app/backend/.venv/bin/python "$IMAGE" -c \
   'import open_webui, fastapi, uvicorn, pydantic, cryptography, xmlsec, lxml, psycopg, psycopg2, re2, numpy, PIL' \
   || fail "locked Python/native imports failed as nonroot"
+run --user 65532 --entrypoint /app/backend/.venv/bin/python "$IMAGE" -c \
+  'import sys; from importlib.metadata import version; from packaging.version import Version; assert sys.version_info[:2] == (3, 14), sys.version; assert Version(version("cryptography")) >= Version("50.0.0")' \
+  || fail "Python 3.14 or the cryptography security floor is missing"
 
 run --user 65532 --entrypoint /app/backend/.venv/bin/python "$IMAGE" -c \
   'import json,sys; assert json.load(open("/app/package.json"))["version"] == sys.argv[1]' "$VERSION" \
