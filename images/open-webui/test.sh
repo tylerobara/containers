@@ -43,7 +43,7 @@ run --user 65532 --entrypoint /app/backend/.venv/bin/python "$IMAGE" -c \
 run --user 65532 --entrypoint /app/backend/.venv/bin/python "$IMAGE" -c \
   'import json,sys; assert json.load(open("/app/package.json"))["version"] == sys.argv[1]' "$VERSION" \
   || fail "packaged version does not match $VERSION"
-run --user 65532 --entrypoint /app/backend/.venv/bin/python "$IMAGE" -c \
+run --user 65532 -e WEBUI_SECRET_KEY=test --entrypoint /app/backend/.venv/bin/python "$IMAGE" -c \
   'from pathlib import Path; from open_webui.env import WEBUI_BUILD_HASH; assert WEBUI_BUILD_HASH == Path("/app/.env").read_text().strip().split("=", 1)[1]; assert WEBUI_BUILD_HASH != "dev-build"' \
   || fail "runtime build hash was not loaded from /app/.env"
 # shellcheck disable=SC2016 # the snippet runs inside the container
