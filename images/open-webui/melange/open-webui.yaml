@@ -1,0 +1,141 @@
+# Open WebUI slim image, built from the upstream v0.14.3 source archive.
+# The frontend uses upstream's Node 22 build and slim Pyodide mode; the backend
+# uses its CPython 3.12 locked wheel set. No Dockerfile or scan exclusions.
+#
+# The upstream license is the Open WebUI License (with MIT/BSD history in
+# LICENSE_HISTORY), not MIT. Keep all license/notice files and branding in /app.
+# Bump version + vars.sha256 + vars.git_commit on each vX.Y.Z tag; the
+# update-versions bot handles all three.
+
+package:
+  name: open-webui
+  version: 0.14.3
+  epoch: 100
+  description: "Open WebUI slim AI interface, built from upstream source"
+  copyright:
+    - license: LicenseRef-Open-WebUI
+  dependencies:
+    provider-priority: 100
+    runtime:
+      - python-3.12
+      - bash
+      - ca-certificates-bundle
+      - curl
+      - jq
+      - zstd
+      # google-re2 and the other native wheels need the Wolfi C++ runtime.
+      - libstdc++
+      - libgcc
+      - zlib
+
+vars:
+  # https://github.com/open-webui/open-webui/archive/refs/tags/v<version>.tar.gz
+  sha256: 7c1e6c4295e036f2e130a3c5cc683b5808c30f0cf93693a569b5f13921c22d01
+  git_commit: dd63cdd5ee1124ca10ac73bdea8fae7744dc5be5
+
+environment:
+  contents:
+    repositories:
+      - https://packages.wolfi.dev/os
+    keyring:
+      - https://packages.wolfi.dev/os/wolfi-signing.rsa.pub
+    packages:
+      - wolfi-baselayout
+      - build-base
+      - busybox
+      - ca-certificates-bundle
+      - curl
+      - git
+      # Upstream's frontend engine window is Node 22; keep the runtime stream
+      # explicit rather than following a Wolfi nodejs virtual.
+      - nodejs-22
+      - npm
+      # The locked slim wheels are CPython 3.12 Linux wheels. The dev package
+      # and compiler are only for npm native-module fallbacks, not shipped.
+      - python-3.12
+      - python-3.12-dev
+      - uv
+  environment:
+    HOME: /home/build
+    UV_PYTHON_DOWNLOADS: "0"
+    UV_LINK_MODE: copy
+    UV_COMPILE_BYTECODE: "1"
+    USE_SLIM: "true"
+    APP_BUILD_HASH: ${{vars.git_commit}}
+    APP_BUILD_CHANNEL: main
+
+pipeline:
+  - runs: |
+      mkdir -p /home/build
+      curl -fsSL --retry 8 --retry-delay 15 --retry-all-errors \
+        "https://github.com/open-webui/open-webui/archive/refs/tags/v${{package.version}}.tar.gz" \
+        -o /home/build/open-webui.tar.gz
+      echo "${{vars.sha256}}  /home/build/open-webui.tar.gz" | sha256sum -c -
+      cd /home/build
+      tar xf open-webui.tar.gz && rm open-webui.tar.gz
+      test -f "open-webui-${{package.version}}/package.json"
+
+  - working-directory: /home/build/open-webui-${{package.version}}
+    runs: |
+      # Upstream's builder stage: frozen npm lock, slim Pyodide assets, and
+      # source maps removed from the shipped frontend. The CUDA-only onnx
+      # download is skipped just as upstream's Dockerfile does.
+      export ONNXRUNTIME_NODE_INSTALL_CUDA=skip
+      npm ci --force
+      npm run build
+      find build -type f -name '*.map' -delete
+      test -s build/index.html
+      test -n "$(find build -name pyodide-lock.json -print -quit)"
+
+  - working-directory: /home/build/open-webui-${{package.version}}
+    runs: |
+      # A venv keeps the locked packages out of Wolfi's own Python installation
+      # and makes the runtime interpreter explicit in apko's PATH. This is the
+      # same wheel/hash input as upstream's --system slim install.
+      uv venv --python python3.12 /home/build/open-webui-venv
+      uv pip install --python /home/build/open-webui-venv/bin/python \
+        --no-deps --require-hashes -r backend/requirements-slim.lock --no-cache-dir
+      PYTHONPATH=backend DATA_DIR=/home/build/open-webui-data \
+        STATIC_DIR=/home/build/open-webui-static WEBUI_SECRET_KEY=test \
+        /home/build/open-webui-venv/bin/python -c \
+        'import open_webui, fastapi, uvicorn, pydantic, cryptography, xmlsec, lxml, psycopg, psycopg2, google.re2, numpy, PIL'
+
+  - runs: |
+      S=/home/build/open-webui-${{package.version}}
+      D=${{targets.destdir}}
+      install -d -m755 "$D/app" "$D/app/backend" "$D/var/lib/db/sbom"
+      chmod 0777 "$D/var/lib/db/sbom"
+
+      # Upstream's final /app copy list, plus the license/notice files that
+      # upstream's own Dockerfile does not copy but its license requires.
+      cp -a "$S/build" "$D/app/build"
+      cp -a "$S/backend/." "$D/app/backend/"
+      cp -a /home/build/open-webui-venv "$D/app/backend/.venv"
+      cp "$S/CHANGELOG.md" "$S/package.json" "$D/app/"
+      for f in LICENSE LICENSE_HISTORY LICENSE_NOTICE CONTRIBUTOR_LICENSE_AGREEMENT; do
+        install -m644 "$S/$f" "$D/app/$f"
+      done
+      # env.py loads /app/.env. Keep the runtime build hash tied to the same
+      # tag commit as the frontend without duplicating the pin in apko.
+      printf 'WEBUI_BUILD_HASH=%s\n' '${{vars.git_commit}}' > "$D/app/.env"
+      # Locks describe the build input, not installed runtime packages. Leaving
+      # them here would make grype report dependencies that are not shipped.
+      rm -f "$D/app/backend"/requirements*.lock "$D/app/backend"/requirements*.txt
+      for l in python python3 python3.12; do
+        ln -sfn /usr/bin/python3.12 "$D/app/backend/.venv/bin/$l"
+      done
+
+  - runs: |
+      D=${{targets.destdir}}
+      test -s "$D/app/build/index.html"
+      test -x "$D/app/backend/.venv/bin/python"
+      test -f "$D/app/backend/start.sh"
+      bash -n "$D/app/backend/start.sh"
+      grep -q '"version": "${{package.version}}"' "$D/app/package.json"
+      lock=$(find "$D/app/build" -name pyodide-lock.json -print -quit)
+      test -n "$lock"
+      grep -q 'https://cdn.jsdelivr.net/pyodide/' "$lock"
+      for f in LICENSE LICENSE_HISTORY LICENSE_NOTICE CONTRIBUTOR_LICENSE_AGREEMENT; do
+        test -s "$D/app/$f"
+      done
+      ! find "$D/app/backend" -maxdepth 1 -name 'requirements*.lock' | grep -q .

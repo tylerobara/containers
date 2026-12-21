@@ -4,8 +4,8 @@ name: update-versions
 # this repo's image families. Checks upstream (PGDG ftp for each tracked
 # postgresql-<major>.yaml, GitHub releases for the operator, openbao, homepage,
 # dokuwiki, grafana-image-renderer, cilium, cert-manager, frr-k8s, k8s-sidecar,
-# authentik (tags are version/<x.y.z>), local-path-provisioner,
-# metrics-server, gatus and
+# authentik (tags are version/<x.y.z>), open-webui (v<X.Y.Z> tags),
+# local-path-provisioner, metrics-server, gatus and
 # web-check (GitHub TAGS, not releases —
 # upstream's releases/latest lags its tag list);
 # cilium-envoy follows cilium's own images/cilium/Dockerfile pin and gets its
@@ -14,7 +14,7 @@ name: update-versions
 # opens a PR bumping `version` + `vars.sha256` in the melange config. Nothing
 # is merged or published here: review the PR, validate it with that image's
 # own workflow (postgres / cloudnative-pg-operator / openbao / homepage / dokuwiki /
-# grafana-image-renderer / cert-manager / metallb / k8s-sidecar / local-path-provisioner / gatus / web-check) via
+# grafana-image-renderer / cert-manager / metallb / k8s-sidecar / local-path-provisioner / gatus / web-check / open-webui) via
 # workflow_dispatch (ref = PR branch, validate_only = true),
 # then merge — the merge push rebuilds and publishes just that image.
 #
@@ -28,7 +28,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "Comma-separated rows to check, e.g. postgresql-16,bitnami-postgresql-16,operator,openbao,cilium,cilium-envoy,metallb,frr-k8s,k8s-sidecar,local-path-provisioner,metrics-server,gatus,homepage,web-check,go-deps (blank = all)"
+        description: "Comma-separated rows to check, e.g. postgresql-16,bitnami-postgresql-16,operator,openbao,cilium,cilium-envoy,metallb,frr-k8s,k8s-sidecar,local-path-provisioner,metrics-server,gatus,homepage,web-check,open-webui,go-deps (blank = all)"
         required: false
         default: ""
 
@@ -402,6 +402,21 @@ jobs:
             else
               url="https://github.com/goauthentik/authentik/archive/refs/tags/version%2F${latest}.tar.gz"
               bump_row authentik images/authentik/melange/authentik.yaml "$latest" "$url" authentik
+            fi
+          fi
+
+          # --- open-webui: latest vX.Y.Z release; stamp the tag commit too ---
+          if want open-webui; then
+            yaml=images/open-webui/melange/open-webui.yaml
+            latest=$(gh api repos/open-webui/open-webui/releases/latest --jq '.tag_name | ltrimstr("v")')
+            if [ -z "$latest" ]; then
+              echo "::error::open-webui: no release found upstream"
+              FAILED=1
+            else
+              GIT_COMMIT_REPO=open-webui/open-webui
+              bump_row open-webui "$yaml" "$latest" \
+                "https://github.com/open-webui/open-webui/archive/refs/tags/v${latest}.tar.gz" \
+                open-webui
             fi
           fi
 
