@@ -1,6 +1,6 @@
 # Open WebUI slim image, built from the upstream v0.14.3 source archive.
 # The frontend uses upstream's Node 22 build and slim Pyodide mode; the backend
-# uses its CPython 3.12 locked wheel set. No Dockerfile or scan exclusions.
+# uses its CPython 3.14 locked wheel set. No Dockerfile or scan exclusions.
 #
 # The upstream license is the Open WebUI License (with MIT/BSD history in
 # LICENSE_HISTORY), not MIT. Keep all license/notice files and branding in /app.
@@ -17,7 +17,7 @@ package:
   dependencies:
     provider-priority: 100
     runtime:
-      - python-3.12
+      - python-3.14
       - bash
       - ca-certificates-bundle
       - curl
@@ -51,10 +51,10 @@ environment:
       # explicit rather than following a Wolfi nodejs virtual.
       - nodejs-22
       - npm
-      # The locked slim wheels are CPython 3.12 Linux wheels. The dev package
+      # The locked slim wheels are CPython 3.14 Linux wheels. The dev package
       # and compiler are only for npm native-module fallbacks, not shipped.
-      - python-3.12
-      - python-3.12-dev
+      - python-3.14
+      - python-3.14-dev
       - uv
   environment:
     HOME: /home/build
@@ -93,9 +93,25 @@ pipeline:
       # A venv keeps the locked packages out of Wolfi's own Python installation
       # and makes the runtime interpreter explicit in apko's PATH. This is the
       # same wheel/hash input as upstream's --system slim install.
-      uv venv --python python3.12 /home/build/open-webui-venv
+      uv venv --python python3.14 /home/build/open-webui-venv
       uv pip install --python /home/build/open-webui-venv/bin/python \
         --no-deps --require-hashes -r backend/requirements-slim.lock --no-cache-dir
+      # Upstream's lock predates the 2026 cryptography advisories. Floor-pin
+      # without downgrading a newer upstream lock; remove this block when it catches up.
+      /home/build/open-webui-venv/bin/python - <<'EOF'
+      import importlib.metadata as md
+      import subprocess
+      from packaging.version import Version
+
+      floor = Version("50.0.0")
+      if Version(md.version("cryptography")) < floor:
+          subprocess.run([
+              "uv", "pip", "install",
+              "--python", "/home/build/open-webui-venv/bin/python",
+              "--no-deps", f"cryptography=={floor}",
+          ], check=True)
+      assert Version(md.version("cryptography")) >= floor
+      EOF
       PYTHONPATH=backend DATA_DIR=/home/build/open-webui-data \
         STATIC_DIR=/home/build/open-webui-static WEBUI_SECRET_KEY=test \
         /home/build/open-webui-venv/bin/python -c \
@@ -123,8 +139,8 @@ pipeline:
       # Locks describe the build input, not installed runtime packages. Leaving
       # them here would make grype report dependencies that are not shipped.
       rm -f "$D/app/backend"/requirements*.lock "$D/app/backend"/requirements*.txt
-      for l in python python3 python3.12; do
-        ln -sfn /usr/bin/python3.12 "$D/app/backend/.venv/bin/$l"
+      for l in python python3 python3.14; do
+        ln -sfn /usr/bin/python3.14 "$D/app/backend/.venv/bin/$l"
       done
 
   - runs: |

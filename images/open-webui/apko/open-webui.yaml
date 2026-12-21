@@ -15,7 +15,7 @@ contents:
     - wolfi-baselayout
     - busybox
     - ca-certificates-bundle
-    - python-3.12
+    - python-3.14
     - bash
     - curl
     - jq

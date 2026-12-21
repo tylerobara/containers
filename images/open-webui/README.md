@@ -3,8 +3,9 @@
 `ghcr.io/tylerobara/containers/open-webui:<version>` is the **slim only**
 Open WebUI image, built from the upstream `vX.Y.Z` source archive with
 **melange + apko** on Wolfi. There is no Dockerfile and no grype ignore list.
-The frontend is built with Node 22; the backend uses the upstream CPython 3.12
+The frontend is built with Node 22; the backend uses the upstream CPython 3.14
 `requirements-slim.lock` wheel/hash set in a venv at `/app/backend/.venv`.
+The build floors `cryptography` at 50.0.0 for published advisories.
 
 Upstream's **Open WebUI License** applies, including its branding restrictions;
 this is not an MIT-licensed repackaging. `LICENSE`, `LICENSE_HISTORY`,
