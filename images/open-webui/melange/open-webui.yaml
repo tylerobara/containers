@@ -112,6 +112,7 @@ pipeline:
       cp -a "$S/build" "$D/app/build"
       cp -a "$S/backend/." "$D/app/backend/"
       cp -a /home/build/open-webui-venv "$D/app/backend/.venv"
+      rm -f "$D/app/backend/.venv/.lock"  # uv's build-time lock; world-writable, pointless without uv
       cp "$S/CHANGELOG.md" "$S/package.json" "$D/app/"
       for f in LICENSE LICENSE_HISTORY LICENSE_NOTICE CONTRIBUTOR_LICENSE_AGREEMENT; do
         install -m644 "$S/$f" "$D/app/$f"
