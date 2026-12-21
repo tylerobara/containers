@@ -43,6 +43,7 @@ environment:
       - wolfi-baselayout
       - build-base
       - busybox
+      - bash
       - ca-certificates-bundle
       - curl
       - git
