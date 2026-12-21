@@ -20,6 +20,7 @@ docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$IMAGE" \
 docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$IMAGE" \
   | grep -qx 'PORT=8080' || fail "port 8080 default missing"
 
+# shellcheck disable=SC2016 # the snippet runs inside the container
 run --user 65532 --entrypoint /bin/sh "$IMAGE" -ec '
   test -s /app/build/index.html
   test -x /app/backend/.venv/bin/python
@@ -45,6 +46,7 @@ run --user 65532 --entrypoint /app/backend/.venv/bin/python "$IMAGE" -c \
 run --user 65532 --entrypoint /app/backend/.venv/bin/python "$IMAGE" -c \
   'from pathlib import Path; from open_webui.env import WEBUI_BUILD_HASH; assert WEBUI_BUILD_HASH == Path("/app/.env").read_text().strip().split("=", 1)[1]; assert WEBUI_BUILD_HASH != "dev-build"' \
   || fail "runtime build hash was not loaded from /app/.env"
+# shellcheck disable=SC2016 # the snippet runs inside the container
 run --entrypoint /bin/sh "$IMAGE" -ec \
   'lock=$(find /app/build -name pyodide-lock.json -print -quit); test -n "$lock"; grep -q "https://cdn.jsdelivr.net/pyodide/" "$lock"' \
   || fail "slim Pyodide lock was not built with CDN URLs"
