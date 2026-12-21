@@ -289,6 +289,18 @@
       "description": "Web-Check, the all-in-one OSINT tool for analysing any website. The Express+Astro app is built from the pinned source tarball by melange (upstream's two-stage yarn build) and served by Wolfi nodejs on :3000 as nonroot; browser-based checks ship without chromium by design."
     },
     {
+      "name": "open-webui",
+      "display_name": "Open WebUI (slim)",
+      "dir": "open-webui",
+      "apko": "open-webui.yaml",
+      "workflow": "open-webui.yml",
+      "category": "Apps",
+      "primary_package": "open-webui",
+      "upstream_url": "https://github.com/open-webui/open-webui",
+      "summary": "Open WebUI slim AI interface, built from upstream source.",
+      "description": "Open WebUI slim: Node 22 frontend, locked CPython 3.12 backend wheels and slim Pyodide assets, built by melange and assembled by apko on Wolfi. Nonroot 65532, /app layout, port 8080, writable data/static directories, and preserved Open WebUI license and branding files."
+    },
+    {
       "name": "gatus",
       "display_name": "Gatus",
       "dir": "gatus",
