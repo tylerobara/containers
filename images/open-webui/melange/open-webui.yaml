@@ -98,7 +98,7 @@ pipeline:
       PYTHONPATH=backend DATA_DIR=/home/build/open-webui-data \
         STATIC_DIR=/home/build/open-webui-static WEBUI_SECRET_KEY=test \
         /home/build/open-webui-venv/bin/python -c \
-        'import open_webui, fastapi, uvicorn, pydantic, cryptography, xmlsec, lxml, psycopg, psycopg2, google.re2, numpy, PIL'
+        'import open_webui, fastapi, uvicorn, pydantic, cryptography, xmlsec, lxml, psycopg, psycopg2, re2, numpy, PIL'
 
   - runs: |
       S=/home/build/open-webui-${{package.version}}

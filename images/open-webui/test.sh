@@ -37,7 +37,7 @@ run --user 65532 --entrypoint /bin/sh "$IMAGE" -ec '
 ' || fail "layout, writable directories, licenses, or prod restraint"
 
 run --user 65532 --entrypoint /app/backend/.venv/bin/python "$IMAGE" -c \
-  'import open_webui, fastapi, uvicorn, pydantic, cryptography, xmlsec, lxml, psycopg, psycopg2, google.re2, numpy, PIL' \
+  'import open_webui, fastapi, uvicorn, pydantic, cryptography, xmlsec, lxml, psycopg, psycopg2, re2, numpy, PIL' \
   || fail "locked Python/native imports failed as nonroot"
 
 run --user 65532 --entrypoint /app/backend/.venv/bin/python "$IMAGE" -c \

@@ -101,7 +101,7 @@ jobs:
 
   build:
     needs: [keygen, melange]
-    if: ${{ !cancelled() && needs.keygen.result == 'success' }}
+    if: ${{ !cancelled() && needs.keygen.result == 'success' && needs.melange.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -275,7 +275,7 @@ jobs:
           path: scans/open-webui.json
 
   pages:
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || (github.ref == 'refs/heads/main' && inputs.validate_only != true)) }}
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || (github.ref == 'refs/heads/main' && inputs.validate_only != true)) }}
     needs: [build]
     permissions:
       contents: write
