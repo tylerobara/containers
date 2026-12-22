@@ -35,7 +35,7 @@
 
 package:
   name: keycloak
-  version: 26.8.3
+  version: 26.8.4
   epoch: 103
   description: "Keycloak IAM/SSO server (upstream release distribution)"
   copyright:
@@ -45,7 +45,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release dist tarball (tag <version>, no v prefix)
-  sha256: 93c1f35fe34d210332c54f16ce7feb6e01b4da456baa5d6700d18125b98e2641
+  sha256: 2668ac3b86df262d3ee1356ab90610606d2648ef7f0cce7b718d62be52e9f9cd
 
 environment:
   contents:
