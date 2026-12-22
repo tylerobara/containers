@@ -24,7 +24,7 @@ on:
       - images/cilium/**
       - .github/workflows/cilium.yml
   schedule:
-    - cron: '30 23 * * *' # daily, staggered after grafana-image-renderer (23:25)
+    - cron: '30 23 * * *' # daily, staggered with the other image workflows
   workflow_dispatch:
     inputs:
       ref:

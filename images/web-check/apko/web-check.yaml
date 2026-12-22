@@ -7,8 +7,8 @@
 #   - busybox+ca-certs Wolfi base instead of node:22-bookworm(-slim)+apt
 #   - NO chromium: upstream apt-installs chromium + tini and ships
 #     puppeteer/chromium npm packages pointed at /usr/bin/chromium. Wolfi's
-#     chromium drags thousands of unfixable grype findings (the grafana
-#     precedent) for the screenshot/browser checks only — every other check
+#     chromium drags thousands of unfixable grype findings for the
+#     screenshot/browser checks only — every other check
 #     runs fine without it, and the puppeteer-based checks fail soft per-check
 #     (server.js wraps errors; uncaughtException is logged, not fatal —
 #     asserted by the boot test). If browser features are ever needed, add

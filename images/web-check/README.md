@@ -29,9 +29,8 @@ so there is nothing to mount or chown.
 
 - **No chromium** (the big one): upstream's image apt-installs chromium +
   tini and points puppeteer at `/usr/bin/chromium`. Wolfi's chromium carries
-  thousands of unfixable grype findings (same reason grafana's renderer
-  residuals are never chased), all of it for the screenshot/browser-based
-  checks only. Everything else — DNS, HTTP headers, SSL, ports, cookies,
+  thousands of unfixable grype findings. The browser is only for the
+  screenshot/browser-based checks; everything else — DNS, HTTP headers, SSL, ports, cookies,
   geo, the ~30 API checks — runs identically; the browser-based checks fail
   soft per-check instead of degrading the container. Want them? Add
   `chromium` to the apko config and accept that the image stops meeting the

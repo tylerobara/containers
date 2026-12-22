@@ -13,7 +13,6 @@ base. **No Dockerfiles anywhere.**
 | OpenBao | `ghcr.io/tylerobara/containers/openbao` | [`images/openbao/`](images/openbao/) |
 | os-shell (bitnami os-shell counterpart) | `ghcr.io/tylerobara/containers/os-shell` | [`images/os-shell/`](images/os-shell/) |
 | DokuWiki | `ghcr.io/tylerobara/containers/dokuwiki` | [`images/dokuwiki/`](images/dokuwiki/) |
-| Grafana Image Renderer | `ghcr.io/tylerobara/containers/grafana-image-renderer` | [`images/grafana-image-renderer/`](images/grafana-image-renderer/) |
 | Cilium (cilium, cilium-operator-generic, cilium-envoy) | `ghcr.io/tylerobara/containers/cilium` (+ `-operator-generic`, `-envoy`) | [`images/cilium/`](images/cilium/) |
 | cert-manager (controller, cainjector, webhook) | `ghcr.io/tylerobara/containers/cert-manager-controller` (+ `-cainjector`, `-webhook`) | [`images/cert-manager/`](images/cert-manager/) |
 | MetalLB (controller, speaker, frr-k8s) | `ghcr.io/tylerobara/containers/metallb-controller` (+ `-speaker`, `-frr-k8s`) | [`images/metallb/`](images/metallb/) |
@@ -45,7 +44,7 @@ build/scan data at `data/index.json`. See [`site/README.md`](site/README.md).
 
 ## CI
 
-One workflow per image family — `alpine-k8s.yml`, `bitnami-postgres.yml`, `cert-manager.yml`, `cilium.yml`, `cloudflared.yml`, `cloudnative-pg-operator.yml`, `dokuwiki.yml`, `dozzle.yml`, `external-secrets.yml`, `frr.yml`, `gatus.yml`, `grafana-image-renderer.yml`, `guacamole-server.yml`, `homepage.yml`, `k8s-sidecar.yml`, `keycloak.yml`, `kubernetes-reflector.yml`, `local-path-provisioner.yml`, `metallb.yml`, `metrics-server.yml`, `openbao.yml`, `os-shell.yml`, `pocket-id.yml`, `postgres.yml`, `traefik.yml`, `flux.yml`, `valkey.yml`, `valkey-operator.yml`, `vllm-sr-dashboard.yml`, `web-check.yml` — so a change to one image can never rebuild or cancel another.
+One workflow per image family — `alpine-k8s.yml`, `bitnami-postgres.yml`, `cert-manager.yml`, `cilium.yml`, `cloudflared.yml`, `cloudnative-pg-operator.yml`, `dokuwiki.yml`, `dozzle.yml`, `external-secrets.yml`, `frr.yml`, `gatus.yml`, `guacamole-server.yml`, `homepage.yml`, `k8s-sidecar.yml`, `keycloak.yml`, `kubernetes-reflector.yml`, `local-path-provisioner.yml`, `metallb.yml`, `metrics-server.yml`, `openbao.yml`, `os-shell.yml`, `pocket-id.yml`, `postgres.yml`, `traefik.yml`, `flux.yml`, `valkey.yml`, `valkey-operator.yml`, `vllm-sr-dashboard.yml`, `web-check.yml` — so a change to one image can never rebuild or cancel another.
 Routing is the native `on.push.paths` filter: a bump PR/push rebuilds **only
 the image whose directory moved**; each workflow's daily schedule rebuilds just
 its own image (fresh Wolfi CVE patches), staggered 06:00/06:05/06:10/06:15/06:20/06:25/06:30/06:35/06:40/06:45/06:50/06:55/07:00/07:05/07:10/07:15/07:20/07:25/07:35/07:40/07:45/07:50/07:55/08:00/08:05/08:30 UTC.
@@ -66,7 +65,7 @@ build).
 
 The **update-versions** workflow checks upstream daily (PGDG ftp for each
 tracked `postgresql-<major>`, GitHub releases for the operator, openbao,
-homepage, dokuwiki, grafana-image-renderer, cilium, cert-manager, frr-k8s,
+homepage, dokuwiki, cilium, cert-manager, frr-k8s,
 k8s-sidecar, local-path-provisioner, metrics-server, gatus, dozzle, kubernetes-reflector,
 alpine-k8s (whose row bumps the image VERSION on new kubectl patches),
 alpine-k8s helm (the helm binary the alpine-k8s image builds from source,
@@ -94,7 +93,7 @@ config. Review the PR, then:
 
 1. *(optional pre-merge check)* Run **that image's workflow** (`postgres.yml`
    / `cloudnative-pg-operator.yml` / `openbao.yml` / `dokuwiki.yml` /
-   `grafana-image-renderer.yml` / `cilium.yml` / `cert-manager.yml` /
+   `cilium.yml` / `cert-manager.yml` /
    `metallb.yml` / `k8s-sidecar.yml` / `local-path-provisioner.yml` /
    `metrics-server.yml` /
    `gatus.yml` / `homepage.yml` / `dozzle.yml` / `kubernetes-reflector.yml` /
