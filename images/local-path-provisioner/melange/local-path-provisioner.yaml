@@ -70,7 +70,7 @@ pipeline:
       go mod vendor
       # Upstream's scripts/build invocation (per-arch stripped down to the
       # target arch melange builds); -trimpath/-buildvcs are repo convention
-      # (openbao, grafana-image-renderer).
+      # (openbao).
       go build -trimpath -buildvcs=false \
         -ldflags "-X main.VERSION=v${{package.version}} -extldflags -static -s -w" \
         -o local-path-provisioner .

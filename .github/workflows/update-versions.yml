@@ -3,7 +3,7 @@ name: update-versions
 # Version bump bot — the minimal repo's update-versions.yml pattern scaled to
 # this repo's image families. Checks upstream (PGDG ftp for each tracked
 # postgresql-<major>.yaml, GitHub releases for the operator, openbao, homepage,
-# dokuwiki, grafana-image-renderer, cilium, cert-manager, frr-k8s, k8s-sidecar,
+# dokuwiki, cilium, cert-manager, frr-k8s, k8s-sidecar,
 # authentik (tags are version/<x.y.z>), open-webui (v<X.Y.Z> tags),
 # local-path-provisioner, metrics-server, gatus and
 # web-check (GitHub TAGS, not releases —
@@ -14,7 +14,7 @@ name: update-versions
 # opens a PR bumping `version` + `vars.sha256` in the melange config. Nothing
 # is merged or published here: review the PR, validate it with that image's
 # own workflow (postgres / cloudnative-pg-operator / openbao / homepage / dokuwiki /
-# grafana-image-renderer / cert-manager / metallb / k8s-sidecar / local-path-provisioner / gatus / web-check / open-webui) via
+# cert-manager / metallb / k8s-sidecar / local-path-provisioner / gatus / web-check / open-webui) via
 # workflow_dispatch (ref = PR branch, validate_only = true),
 # then merge — the merge push rebuilds and publishes just that image.
 #
@@ -259,19 +259,6 @@ jobs:
             bump_row dokuwiki "$yaml" "$latest" \
               "https://download.dokuwiki.org/src/dokuwiki/dokuwiki-$(printf '%s' "$latest" | tr '.' '-').tgz" \
               dokuwiki
-          fi
-
-          # --- grafana-image-renderer: latest GitHub release ---
-          if want grafana-image-renderer; then
-            yaml=images/grafana-image-renderer/melange/grafana-image-renderer.yaml
-            latest=$(gh api repos/grafana/grafana-image-renderer/releases/latest --jq '.tag_name | ltrimstr("v")')
-            if [ -z "$latest" ]; then
-              echo "::error::grafana-image-renderer: no release found upstream"
-              FAILED=1
-            fi
-            bump_row grafana-image-renderer "$yaml" "$latest" \
-              "https://github.com/grafana/grafana-image-renderer/archive/refs/tags/v${latest}.tar.gz" \
-              grafana-image-renderer
           fi
 
           # --- cilium: latest GitHub release (agent + operator share one tarball) ---

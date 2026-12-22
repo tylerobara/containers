@@ -253,18 +253,6 @@
       "description": "DokuWiki, the plain-file wiki that needs no database, packaged from the pinned release tarball by melange and served by Wolfi apache2 with mod_php."
     },
     {
-      "name": "grafana-image-renderer",
-      "display_name": "Grafana Image Renderer",
-      "dir": "grafana-image-renderer",
-      "apko": "grafana-image-renderer.yaml",
-      "workflow": "grafana-image-renderer.yml",
-      "category": "Apps",
-      "primary_package": "grafana-image-renderer",
-      "upstream_url": "https://github.com/grafana/grafana-image-renderer",
-      "summary": "Grafana's headless-browser panel renderer service.",
-      "description": "Grafana Image Renderer v5, a static Go server driving headless Chromium to render panels to PNG and PDF. Built by melange, assembled by apko on Wolfi."
-    },
-    {
       "name": "homepage",
       "display_name": "Homepage",
       "dir": "homepage",
