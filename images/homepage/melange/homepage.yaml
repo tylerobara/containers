@@ -20,7 +20,7 @@
 
 package:
   name: homepage
-  version: 2.10.0
+  version: 2.11.0
   epoch: 105  # nodejs-26: the 16 nodejs-24 CVEs are fixed in v24.24.0/v26.15.0 and Wolfi's 24 stream is 24.22.3
   description: "Homepage — a self-hosted application dashboard for your services wall"
   copyright:
@@ -30,7 +30,7 @@ package:
 
 vars:
   # SHA256 of https://github.com/gethomepage/homepage/archive/refs/tags/v<version>.tar.gz (bump with version)
-  sha256: b8144852516ab6099e7e57ad9826e1d1e140ab8bc0b877c63eab9c0670b7033d
+  sha256: 48015e52b70d1ae63184c9611cb00f3bf949852aed449e79f65cb9e42b8d2533
 
 environment:
   contents:
