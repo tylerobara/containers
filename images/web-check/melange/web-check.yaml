@@ -19,7 +19,7 @@
 
 package:
   name: web-check
-  version: 2.4.7
+  version: 2.4.10
   epoch: 105  # react-router 8.5.1 lock patch, ws/css-what resolutions, glob 7.2.3 prune
   description: "Web-Check — all-in-one OSINT tool for analysing any website"
   copyright:
@@ -29,7 +29,7 @@ package:
 
 vars:
   # SHA256 of https://github.com/lissy93/web-check/archive/refs/tags/<version>.tar.gz (bump with version)
-  sha256: a5f3f5ce2ecb8fcf36536bed3c2fe7f37d238067bf58a71b97d2afa097899f3d
+  sha256: 7f41ba39c1d53f742f64599ee946fbe75ab8eff188abaad1982c0439b2d0921e
 
 environment:
   contents:
