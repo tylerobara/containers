@@ -23,7 +23,7 @@
 
 package:
   name: k8s-sidecar
-  version: 2.18.1
+  version: 2.19.0
   # Above any future Wolfi re-sync of their stale 2.7.3 package:
   epoch: 100
   description: "Kubernetes sidecar to collect configmaps and secrets as files"
@@ -37,7 +37,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball
-  sha256: 44c5a1b8bf77b417851580968458c3b76377017226a55d69f6718a9c6115e345
+  sha256: f7a283f56bd4140bf2353ba7574206f0c86a532342955e1fa9169abd937494bb
 
 environment:
   contents:
