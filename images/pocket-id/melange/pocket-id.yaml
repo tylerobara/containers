@@ -17,7 +17,7 @@
 
 package:
   name: pocket-id
-  version: 3.3.0
+  version: 3.4.0
   epoch: 103  # 3.0.0: go-jose dropped; version stamp moved to version.Current
   description: "Pocket ID passkey OIDC provider built from upstream source"
   copyright:
@@ -27,7 +27,7 @@ package:
 
 vars:
   # SHA256 of the GitHub release tarball
-  sha256: e785a7c8186913e835855e0205746a70c3858e4494073f7f340e2d903af19a69
+  sha256: edaca40393c915ced2dc30a23b44b9d8b4bb7d8c841d5d63f37cdccc20200003
 
 environment:
   contents:
