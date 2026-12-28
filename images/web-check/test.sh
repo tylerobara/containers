@@ -34,10 +34,11 @@ docker run --rm --entrypoint /bin/sh "$IMAGE" -c '
   && ! find /app/node_modules -maxdepth 3 \( -name chrome -o -name headless_shell \) 2>/dev/null | grep -q .' \
   || fail "dev toolchain or browser binary leaked into the prod tree"
 
-echo "Testing CVE remediation pins (react-router 8.5.1, ws 8.23.0, css-what 8.1.0, glob pruned)..."
+echo "Testing CVE remediation pins (react-router >=8.5.1, ws 8.23.0, css-what 8.1.0, glob pruned)..."
 docker run --rm --entrypoint /bin/sh "$IMAGE" -c '
-  grep -q "\"version\": \"8.5.1\"" /app/node_modules/react-router/package.json \
-    || { echo "missing: react-router 8.5.1"; exit 1; }
+  v=$(sed -n "s/.*\"version\": \"\([0-9.]*\)\".*/\1/p" /app/node_modules/react-router/package.json | head -1)
+  [ "$(printf "%s\n8.5.1\n" "$v" | sort -V | head -1)" = "8.5.1" ] \
+    || { echo "react-router $v < 8.5.1"; exit 1; }
   grep -q "\"version\": \"8.23.0\"" /app/node_modules/ws/package.json \
     || { echo "missing: ws 8.23.0"; exit 1; }
   [ -z "$(find /app/node_modules -type d -name glob)" ] \
