@@ -19,8 +19,8 @@
 
 package:
   name: web-check
-  version: 2.4.7
-  epoch: 105  # react-router 8.5.1 lock patch, ws/css-what resolutions, glob 7.2.3 prune
+  version: 2.4.11
+  epoch: 105  # ws/css-what resolutions, glob 7.2.3 prune
   description: "Web-Check — all-in-one OSINT tool for analysing any website"
   copyright:
     - license: MIT
@@ -29,7 +29,7 @@ package:
 
 vars:
   # SHA256 of https://github.com/lissy93/web-check/archive/refs/tags/<version>.tar.gz (bump with version)
-  sha256: a5f3f5ce2ecb8fcf36536bed3c2fe7f37d238067bf58a71b97d2afa097899f3d
+  sha256: d1cf2d5c722561f791f5a9bbf450414f8691836585512cf2e7d3816a9a2610d7
 
 environment:
   contents:
@@ -72,14 +72,8 @@ pipeline:
       # runs typescript, @astrojs/check lives in deps upstream-side), frozen
       # lockfile, `yarn build` = astro check && astro build -> dist/.
       #
-      # CVE remediation (GHSA-2rq8-3rm6-2w8f + GHSA-qhgm-jj2j-75wj, High):
-      # react-router is a direct dep AND astro bundles it into dist/client,
-      # so a prod-only resolution cannot reach the shipped bundle. Patch the
-      # lock entry in place (version/resolved/integrity straight from the
-      # registry; its two deps are identical across the patch) so the frozen
-      # build install AND the prod install below resolve 8.5.1. Fail loudly
-      # if the entry moves.
-      node -e "const fs=require('fs');const p='yarn.lock';const s=fs.readFileSync(p,'utf8');const re=/react-router@\^8\.5\.0:\n  version \"8\.5\.0\"\n  resolved \"[^\"]+\"\n  integrity [^\n]+\n/;if(!re.test(s)){console.error('react-router lock entry moved — refresh the CVE patch');process.exit(1)}fs.writeFileSync(p,s.replace(re,'react-router@^8.5.0:\n  version \"8.5.1\"\n  resolved \"https://registry.yarnpkg.com/react-router/-/react-router-8.5.1.tgz#930df69ce3444240a4a6285c29aeb89aa493814b\"\n  integrity sha512-5u1eQ46QjuXjNfEnLwzrnou1Bm5dquO3xjVYkkMYCudtkicD2AQHtx+fvXzPATtPJx8TW6DR1x1TDRqsfHyZBw==\n'))"
+      # react-router: upstream 2.4.11 locks 8.5.4, past the GHSA-2rq8-3rm6-2w8f /
+      # GHSA-qhgm-jj2j-75wj fix (8.5.1), so no lock patch is needed.
       yarn install --frozen-lockfile --network-timeout 100000
       rm -rf node_modules/.cache
       yarn build
